@@ -85,6 +85,37 @@ public sealed class CoinService(
             await priceSeries.GetAsync(found.coin.Id, range, now, cancellationToken));
     }
 
+    /// <summary>
+    /// Every listed Coin as the Exchange shows it at <paramref name="now"/>, in <paramref name="ordering"/>: its
+    /// Creator, its Price now, and how far that Price has moved over <see cref="CoinColumn.ChangeRange"/>. Delisted
+    /// Coins are left off.
+    /// </summary>
+    internal async Task<IReadOnlyList<CoinRow>> ListListedAsync(
+        CoinOrdering ordering,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        var listed = await (
+            from coin in db.Set<Coin>().AsNoTracking()
+            join creator in db.Set<User>() on coin.CreatorId equals creator.Id
+            join reserve in db.Set<Reserve>().AsNoTracking() on coin.Id equals reserve.CoinId
+            where coin.DelistedAt == null
+            select new { coin, creator.Handle, reserve }).ToListAsync(cancellationToken);
+        var history = await priceSeries.GetByCoinAsync(
+            [.. listed.Select(found => found.coin.Id)], CoinColumn.ChangeRange, now, cancellationToken);
+
+        var rows = listed.ConvertAll(found =>
+        {
+            var price = found.reserve.Price;
+            // The change runs from where the series starts (the Price 24 hours ago, or the starting Price of a
+            // younger Coin) to the Price its Reserve sets now.
+            var change = PriceChange.Between(history[found.coin.Id].Points[0].Price, price);
+            return new CoinRow(found.coin.Emoji, found.coin.Name, found.coin.Ticker, price, change, found.Handle);
+        });
+        ordering.Sort(rows);
+        return rows;
+    }
+
     private async Task CheckAgainstDatabaseAsync(
         CheckedCoin coin,
         User creator,

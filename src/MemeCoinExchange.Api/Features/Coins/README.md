@@ -5,6 +5,12 @@ The meme coins Users create, and the Reserve each one trades against, whose rati
 - **Owns:** the `coins` table (`Coin`, mapped by `CoinConfiguration`) and the `reserves` table
   (`Reserve`, mapped by `ReserveConfiguration`).
 - **Endpoints** (`CoinsEndpoints`, under `/api/coins`):
+  - `GET /api/coins?sort=emoji|name|ticker|price|change|creator&dir=asc|desc`: the Exchange, every
+    listed Coin (delisted Coins are left off) with its emoji, name, ticker, Price, 24h change and
+    Creator, in that ordering (`CoinOrdering`: name ascending for an unknown column, ascending for
+    an unknown direction, ties by ticker), with the columns and the ordering it used. The 24h change
+    runs from the Coin's Price history over 24h (`PriceSeriesService`) to its Price now. There is no
+    search or filter.
   - `GET /api/coins/new`: what the Create Coin form shows, the current User's Rand.
   - `GET /api/coins/new/starting-price?totalSupply=&startingLiquidity=`: the starting Price the form
     previews while the User types, or null until both amounts give one.
@@ -27,7 +33,8 @@ The meme coins Users create, and the Reserve each one trades against, whose rati
   queries), the one home of Price history, giving a `PriceSeries` of `PricePoint` steps. The chart's
   axes (`PriceChartAxes`) are `internal`. Placing an Order writes the Reserve
   back, inside the Order's transaction in `Orders`.
-- **Web app:** `web/app/features/coins`: `create-coin` (`/coins/new`), the `starting-price` resource
+- **Web app:** `web/app/features/coins`: `coin-list` (`/`, the Exchange, whose column headings link
+  to the next ordering), `create-coin` (`/coins/new`), the `starting-price` resource
   route its fetcher loads, and `coin` (`/coins/:ticker`), which renders the `PriceChart`
   (`components/price-chart.tsx`, Recharts) and the Orders feature's `OrderPanel` and
   `OrderHistory`, and posts its Orders.

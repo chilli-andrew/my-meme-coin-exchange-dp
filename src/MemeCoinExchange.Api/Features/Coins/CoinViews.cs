@@ -55,3 +55,31 @@ internal sealed record CoinHeaderView(string Emoji, string Name, string Ticker, 
     public static CoinHeaderView From(Coin coin) =>
         new(coin.Emoji, coin.Name, coin.Ticker, coin.IsDelisted ? coin.DelistedError : null);
 }
+
+/// <summary>
+/// The Exchange: the ordering it is shown in, its columns (which are also what it can be sorted by), and every
+/// listed Coin in that order.
+/// </summary>
+internal sealed record ExchangeView(
+    string Sort,
+    string Dir,
+    IReadOnlyList<ExchangeColumnView> Columns,
+    IReadOnlyList<ListedCoinView> Coins)
+{
+    public static ExchangeView From(CoinOrdering ordering, IReadOnlyList<CoinRow> rows) =>
+        new(
+            ordering.Column.Sort,
+            ordering.Dir,
+            [.. CoinColumn.All.Select(column => new ExchangeColumnView(column.Sort, column.Label, column.IsNumeric))],
+            [.. rows.Select(ListedCoinView.From)]);
+}
+
+/// <summary>One column of the Exchange: what <c>?sort=</c> calls it, its heading, and whether it holds figures.</summary>
+internal sealed record ExchangeColumnView(string Sort, string Label, bool Numeric);
+
+/// <summary>One listed Coin on the Exchange, its Price and 24h change formatted.</summary>
+internal sealed record ListedCoinView(string Emoji, string Name, string Ticker, string Price, string Change, string Creator)
+{
+    public static ListedCoinView From(CoinRow row) =>
+        new(row.Emoji, row.Name, row.Ticker, row.Price.ToString(), row.Change.ToSignedString(), row.Creator);
+}

@@ -34,6 +34,8 @@ public readonly record struct Price : IComparable<Price>
         return new Price(rand.Cents * UnitsPerCent * CoinAmount.MillionthsPerCoin / coins.Millionths);
     }
 
+    public static Price operator -(Price left, Price right) => new(left.Units - right.Units);
+
     public static bool operator <(Price left, Price right) => left.Units < right.Units;
 
     public static bool operator >(Price left, Price right) => left.Units > right.Units;

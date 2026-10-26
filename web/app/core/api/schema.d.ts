@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetExchange"];
+        put?: never;
+        post: operations["CreateCoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/coins/new": {
         parameters: {
             query?: never;
@@ -62,22 +78,6 @@ export interface paths {
         get: operations["PreviewStartingPrice"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CreateCoin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -246,6 +246,22 @@ export interface components {
         CreatedCoinView: {
             ticker: string;
         };
+        /** @description One column of the Exchange: what `?sort=` calls it, its heading, and whether it holds figures. */
+        ExchangeColumnView: {
+            sort: string;
+            label: string;
+            numeric: boolean;
+        };
+        /**
+         * @description The Exchange: the ordering it is shown in, its columns (which are also what it can be sorted by), and every
+         *     listed Coin in that order.
+         */
+        ExchangeView: {
+            sort: string;
+            dir: string;
+            columns: components["schemas"]["ExchangeColumnView"][];
+            coins: components["schemas"]["ListedCoinView"][];
+        };
         /** @description A Quote, or the Order just placed: the Rand and Coins it gives and gets, and the Price it leaves behind. */
         FillView: {
             rand: string;
@@ -275,6 +291,15 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        /** @description One listed Coin on the Exchange, its Price and 24h change formatted. */
+        ListedCoinView: {
+            emoji: string;
+            name: string;
+            ticker: string;
+            price: string;
+            change: string;
+            creator: string;
         };
         /** @description A Coin as the moderation table shows it: its status reads `Listed` or `Delisted 14 Mar 2026, 11:00`. */
         ModeratedCoinView: {
@@ -497,31 +522,11 @@ export interface operations {
             };
         };
     };
-    GetNewCoinForm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewCoinFormView"];
-                };
-            };
-        };
-    };
-    PreviewStartingPrice: {
+    GetExchange: {
         parameters: {
             query?: {
-                totalSupply?: string;
-                startingLiquidity?: string;
+                sort?: string;
+                dir?: string;
             };
             header?: never;
             path?: never;
@@ -535,7 +540,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StartingPriceView"];
+                    "application/json": components["schemas"]["ExchangeView"];
                 };
             };
         };
@@ -578,6 +583,49 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetNewCoinForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCoinFormView"];
+                };
+            };
+        };
+    };
+    PreviewStartingPrice: {
+        parameters: {
+            query?: {
+                totalSupply?: string;
+                startingLiquidity?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartingPriceView"];
                 };
             };
         };

@@ -86,6 +86,90 @@
         }
       }
     },
+    "/api/coins": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetExchange",
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "CreateCoin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCoinView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/coins/new": {
       "get": {
         "tags": [
@@ -135,56 +219,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StartingPriceView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/coins": {
-      "post": {
-        "tags": [
-          "Coins"
-        ],
-        "operationId": "CreateCoin",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCoinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedCoinView"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -681,6 +715,56 @@
         },
         "description": "The Coin just created, for the form to go to its page."
       },
+      "ExchangeColumnView": {
+        "required": [
+          "sort",
+          "label",
+          "numeric"
+        ],
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "numeric": {
+            "type": "boolean"
+          }
+        },
+        "description": "One column of the Exchange: what `?sort=` calls it, its heading, and whether it holds figures."
+      },
+      "ExchangeView": {
+        "required": [
+          "sort",
+          "dir",
+          "columns",
+          "coins"
+        ],
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExchangeColumnView"
+            }
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListedCoinView"
+            }
+          }
+        },
+        "description": "The Exchange: the ordering it is shown in, its columns (which are also what it can be sorted by), and every\nlisted Coin in that order."
+      },
       "FillView": {
         "required": [
           "rand",
@@ -795,6 +879,38 @@
             }
           }
         }
+      },
+      "ListedCoinView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "price",
+          "change",
+          "creator"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          }
+        },
+        "description": "One listed Coin on the Exchange, its Price and 24h change formatted."
       },
       "ModeratedCoinView": {
         "required": [

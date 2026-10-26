@@ -11,12 +11,26 @@ internal static class CoinsEndpoints
     {
         var coins = routes.MapGroup("/coins").WithTags("Coins");
 
+        coins.MapGet("/", GetExchange).WithName(nameof(GetExchange));
         coins.MapGet("/new", GetNewCoinForm).WithName(nameof(GetNewCoinForm));
         coins.MapGet("/new/starting-price", PreviewStartingPrice).WithName(nameof(PreviewStartingPrice));
         coins.MapPost("/", CreateCoin).WithName(nameof(CreateCoin)).ProducesRejections();
         coins.MapGet("/{ticker}", GetCoinPage).WithName(nameof(GetCoinPage)).ProducesProblem(StatusCodes.Status404NotFound);
 
         return coins;
+    }
+
+    /// <summary>The Exchange: every listed Coin, in <c>?sort=&lt;column&gt;&amp;dir=asc|desc</c> (name ascending by default).</summary>
+    private static async Task<Ok<ExchangeView>> GetExchange(
+        string? sort,
+        string? dir,
+        CoinService coins,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        var ordering = CoinOrdering.Parse(sort, dir);
+        var rows = await coins.ListListedAsync(ordering, time.GetUtcNow(), cancellationToken);
+        return TypedResults.Ok(ExchangeView.From(ordering, rows));
     }
 
     private static async Task<Ok<NewCoinFormView>> GetNewCoinForm(
