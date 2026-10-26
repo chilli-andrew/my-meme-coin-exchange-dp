@@ -38,11 +38,12 @@ Reserve, not a pool; a Holding, not a balance.
 - **Tables:** a feature writes only its own tables. Others may read them. A write may cross only
   inside a transaction that already re-reads the owner's data. There is exactly one such write:
   placing an Order writes the Coin's Reserve back, inside the Order's transaction.
-- **Money is exact:** amounts are `Core`'s unit types, never `decimal`, `double` or a bare integer:
-  `Rand` (cents), `Coins` (millionths), `Price` (10^-18 Rand) and `Percent` (hundredths of a
-  percent). An integer becomes a unit only through that unit's own constructor or factory, so mixing
-  units fails to compile. Endpoints format amounts into display strings with `Core`'s formatting, so
-  no unit reaches the web app.
+- **Money is exact:** amounts are `Core.Money`'s unit types, never `decimal`, `double` or a bare
+  integer: `Rand` (cents), `CoinAmount` (millionths of a Coin), `Price` (10^-18 Rand) and `Percent`
+  (hundredths of a percent). The Coin unit is `CoinAmount`, not `Coins`, because `Coins` would
+  clash with the `Features.Coins` namespace. An integer becomes a unit only through that unit's own
+  factory (such as `Rand.FromCents`), so mixing units fails to compile. Endpoints format amounts into
+  display strings with each unit's own `ToString`, so no unit reaches the web app.
 - **Expected failures are results:** services return a result value (success, or a failure with
   errors per field) for anything a User can cause, and throw only for bugs. Endpoints map a failure
   to ProblemDetails:

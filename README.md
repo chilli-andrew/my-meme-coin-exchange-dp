@@ -15,8 +15,9 @@ npm run dev        # the same as `dotnet run` in src/MemeCoinExchange.Api
 ```
 
 `npm run dev` starts the API on http://localhost:5180 and the web app on http://localhost:5173, and
-opens the browser. `npm run verify` builds, tests, checks formatting, and typechecks, lints and tests the
-web app, stopping at the first failure.
+opens the browser. `npm run verify` builds, tests, checks formatting, typechecks, lints and tests the
+web app, and tests the checkpoint CLI, stopping at the first failure. CI runs the same checks on
+this commit, on `main` and on every Checkpoint on `course` (`scripts/ci-checkpoints.sh`).
 
 ## Architecture
 
