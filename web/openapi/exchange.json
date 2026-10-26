@@ -231,10 +231,145 @@
           }
         }
       }
+    },
+    "/api/admin": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetAdminPage",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "holding",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPageView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/holdings": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SetHolding",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHoldingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedHoldingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminPageView": {
+        "required": [
+          "coins",
+          "editor"
+        ],
+        "type": "object",
+        "properties": {
+          "coins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModeratedCoinView"
+            }
+          },
+          "editor": {
+            "$ref": "#/components/schemas/HoldingEditorView"
+          }
+        },
+        "description": "The Admin page: the moderation table's Coins, and the Holding editor."
+      },
       "CoinHeaderView": {
         "required": [
           "emoji",
@@ -315,6 +450,56 @@
         },
         "description": "The Coin just created, for the form to go to its page."
       },
+      "HoldingEditorView": {
+        "required": [
+          "users",
+          "holdings",
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingOptionView"
+            }
+          },
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "The Holding editor: what each picker offers and is on, and the amount in that Holding, as typed into the input."
+      },
+      "HoldingOptionView": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "One choice in the Coin or Rand picker: what it sends, and what it shows."
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -359,6 +544,34 @@
             }
           }
         }
+      },
+      "ModeratedCoinView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "status",
+          "isDelisted"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isDelisted": {
+            "type": "boolean"
+          }
+        },
+        "description": "A Coin as the moderation table shows it: its status reads `Listed` or `Delisted 14 Mar 2026, 11:00`."
       },
       "NewCoinFormView": {
         "required": [
@@ -407,6 +620,46 @@
             ]
           }
         }
+      },
+      "SavedHoldingView": {
+        "required": [
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "The Holding just saved, and its amount now."
+      },
+      "SetHoldingRequest": {
+        "required": [
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "Set string SetHoldingRequest.User's Holding of string SetHoldingRequest.Holding (a ticker, or `rand`) to the amount typed."
       },
       "StartingPriceView": {
         "required": [
@@ -459,6 +712,9 @@
     },
     {
       "name": "Coins"
+    },
+    {
+      "name": "Admin"
     }
   ]
 }

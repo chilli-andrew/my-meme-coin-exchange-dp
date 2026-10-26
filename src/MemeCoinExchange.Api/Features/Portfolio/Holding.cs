@@ -51,6 +51,12 @@ internal sealed class Holding
 
     public void Add(CoinAmount change) => Amount = (Coins + change).Millionths;
 
+    /// <summary>Replaces the Rand held with <paramref name="rand"/>.</summary>
+    public void Set(Rand rand) => Amount = IsRand ? rand.Cents : throw WrongAsset("Rand", "a Coin");
+
+    /// <summary>Replaces the Coins held with <paramref name="coins"/>.</summary>
+    public void Set(CoinAmount coins) => Amount = IsRand ? throw WrongAsset("Coins", "Rand") : coins.Millionths;
+
     private InvalidOperationException WrongAsset(string asked, string held) =>
         new($"Holding {Id} is of {held}, so it holds no {asked}");
 }

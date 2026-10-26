@@ -1,10 +1,7 @@
 import {
-  href,
   isRouteErrorResponse,
-  Link,
   Links,
   Meta,
-  NavLink,
   Outlet,
   Scripts,
   ScrollRestoration,
@@ -14,6 +11,7 @@ import {
 import type { Route } from "./+types/root";
 import { api, expectData } from "./core/api/client";
 import { UserSwitcher } from "./features/users";
+import { SiteNav } from "./site-nav";
 import "./app.css";
 
 export async function clientLoader() {
@@ -44,28 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <header className="border-b">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-            <nav className="flex items-center gap-6 text-sm">
-              <Link to={href("/")} className="text-base font-semibold">
-                Meme Coin Exchange
-              </Link>
-              <NavLink to={href("/")} end className={navLinkClassName}>
-                Exchange
-              </NavLink>
-              <NavLink to="/portfolio" className={navLinkClassName}>
-                Portfolio
-              </NavLink>
-              <NavLink to="/orders" className={navLinkClassName}>
-                Your Orders
-              </NavLink>
-              <NavLink to={href("/coins/new")} className={navLinkClassName}>
-                Create Coin
-              </NavLink>
-              {data?.currentUser.isAdmin === true && (
-                <NavLink to="/admin" className={navLinkClassName}>
-                  Admin
-                </NavLink>
-              )}
-            </nav>
+            <SiteNav isAdmin={data?.currentUser.isAdmin === true} />
             {data && (
               <UserSwitcher currentUser={data.currentUser} users={data.users} />
             )}
@@ -77,12 +54,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </body>
     </html>
   );
-}
-
-function navLinkClassName({ isActive }: { isActive: boolean }) {
-  return isActive
-    ? "text-foreground"
-    : "text-muted-foreground hover:text-foreground";
 }
 
 export default function App() {

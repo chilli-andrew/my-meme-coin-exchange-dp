@@ -100,10 +100,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetHolding"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description The Admin page: the moderation table's Coins, and the Holding editor. */
+        AdminPageView: {
+            coins: components["schemas"]["ModeratedCoinView"][];
+            editor: components["schemas"]["HoldingEditorView"];
+        };
         /** @description Who a Coin is, as the top of its page shows it. */
         CoinHeaderView: {
             emoji: string;
@@ -128,6 +165,19 @@ export interface components {
         CreatedCoinView: {
             ticker: string;
         };
+        /** @description The Holding editor: what each picker offers and is on, and the amount in that Holding, as typed into the input. */
+        HoldingEditorView: {
+            users: string[];
+            holdings: components["schemas"]["HoldingOptionView"][];
+            user: string;
+            holding: string;
+            amount: string;
+        };
+        /** @description One choice in the Coin or Rand picker: what it sends, and what it shows. */
+        HoldingOptionView: {
+            value: string;
+            label: string;
+        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -138,6 +188,14 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        /** @description A Coin as the moderation table shows it: its status reads `Listed` or `Delisted 14 Mar 2026, 11:00`. */
+        ModeratedCoinView: {
+            emoji: string;
+            name: string;
+            ticker: string;
+            status: string;
+            isDelisted: boolean;
         };
         /** @description What the Create Coin form shows before anything is typed: the Rand the current User has. */
         NewCoinFormView: {
@@ -150,6 +208,18 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+        };
+        /** @description The Holding just saved, and its amount now. */
+        SavedHoldingView: {
+            user: string;
+            holding: string;
+            amount: string;
+        };
+        /** @description Set string SetHoldingRequest.User's Holding of string SetHoldingRequest.Holding (a ticker, or `rand`) to the amount typed. */
+        SetHoldingRequest: {
+            user: string;
+            holding: string;
+            amount: string;
         };
         /** @description The starting Price the Create Coin form previews, or null until the amounts typed so far give one. */
         StartingPriceView: {
@@ -358,6 +428,98 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminPage: {
+        parameters: {
+            query?: {
+                user?: string;
+                holding?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPageView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetHolding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetHoldingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedHoldingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };

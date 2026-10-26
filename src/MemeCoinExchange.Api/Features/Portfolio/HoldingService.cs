@@ -53,6 +53,40 @@ public sealed class HoldingService(ExchangeDbContext db)
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>Replaces a User's Rand with exactly <paramref name="rand"/>. Checks no floor.</summary>
+    public async Task SetRandAsync(int userId, Rand rand, CancellationToken cancellationToken = default)
+    {
+        var holding = await FindRandAsync(userId, cancellationToken);
+        if (holding is null)
+        {
+            db.Add(Holding.OfRand(userId, rand));
+        }
+        else
+        {
+            holding.Set(rand);
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Replaces a User's Holding of a Coin with exactly <paramref name="coins"/>.</summary>
+    public async Task SetCoinsAsync(
+        int userId,
+        int coinId,
+        CoinAmount coins,
+        CancellationToken cancellationToken = default)
+    {
+        var holding = await FindCoinAsync(userId, coinId, cancellationToken);
+        if (holding is null)
+        {
+            db.Add(Holding.OfCoin(userId, coinId, coins));
+        }
+        else
+        {
+            holding.Set(coins);
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     private Task<Holding?> FindRandAsync(int userId, CancellationToken cancellationToken) =>
         db.Set<Holding>().SingleOrDefaultAsync(h => h.UserId == userId && h.CoinId == null, cancellationToken);
 
