@@ -53,15 +53,19 @@ internal static class CoinsEndpoints
         return TypedResults.Created($"/api/coins/{coin.Ticker}", new CreatedCoinView(coin.Ticker));
     }
 
+    /// <summary>The Coin page, its chart over <c>?range=24h|7d|30d|all</c> (7d for anything else).</summary>
     private static async Task<Results<Ok<CoinPageView>, ProblemHttpResult>> GetCoinPage(
         string ticker,
+        string? range,
         UserService users,
         CoinService coins,
+        TimeProvider time,
         HttpRequest request,
         CancellationToken cancellationToken)
     {
         var viewer = await users.GetCurrentAsync(request, cancellationToken);
-        var result = await coins.GetDetailAsync(ticker, viewer, cancellationToken);
+        var result = await coins.GetDetailAsync(
+            ticker, viewer, ChartRange.Parse(range), time.GetUtcNow(), cancellationToken);
         if (!result.TryGetValue(out var detail, out var failure))
         {
             return failure.ToProblem();

@@ -23,8 +23,8 @@ internal sealed record CreateCoinRequest(
 internal sealed record CreatedCoinView(string Ticker);
 
 /// <summary>
-/// The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
-/// shows beside the amount, and its Recent Orders.
+/// The Coin page: its header, its Price now, the viewer's Rand and Holding of the Coin, which the Order form shows
+/// beside the amount, its Price chart, and its Recent Orders.
 /// </summary>
 internal sealed record CoinPageView(
     CoinHeaderView Coin,
@@ -32,6 +32,7 @@ internal sealed record CoinPageView(
     string Price,
     string Rand,
     string Holding,
+    PriceChartView Chart,
     OrderHistoryView History)
 {
     public static CoinPageView From(CoinDetail detail) =>
@@ -41,6 +42,7 @@ internal sealed record CoinPageView(
             detail.Reserve.Price.ToString(),
             detail.ViewerRand.ToString(),
             detail.ViewerCoins.ToString(),
+            PriceChartView.From(detail.Series, detail.Range, detail.Coin.DelistedAt),
             OrderHistoryView.From(detail.RecentOrders));
 }
 

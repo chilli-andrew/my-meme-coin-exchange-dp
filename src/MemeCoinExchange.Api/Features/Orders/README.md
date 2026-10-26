@@ -26,7 +26,9 @@ Quotes, and the Order history.
   Coin page shows as Recent Orders; `ReadForUserAsync`, all of a User's naming each Coin), returning
   an `OrderHistory` of `OrderHistoryEntry`s whose identity is `PlacedBy` or `PlacedIn`; and
   `OrderHistoryView`, the display-ready history, public because the Coin page embeds it. Each row's
-  Price is the one the Order recorded, never recomputed.
+  Price is the one the Order recorded, never recomputed. `RecordedReserveService.ListAsync` (the
+  Reserve each Order on some Coins recorded, oldest first, as `RecordedReserve`), which Coins folds
+  into Price history.
 - **Web app:** `web/app/features/orders`: the `quote` resource route the Order form's fetcher loads,
   the `OrderPanel` (Buy and Sell tabs over one `OrderForm` each) that the Coin page renders and
   posts to, `your-orders` (`/orders`), and the `OrderHistory` table both pages render.

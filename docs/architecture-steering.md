@@ -43,7 +43,9 @@ Reserve, not a pool; a Holding, not a balance.
   (hundredths of a percent). The Coin unit is `CoinAmount`, not `Coins`, because `Coins` would
   clash with the `Features.Coins` namespace. An integer becomes a unit only through that unit's own
   factory (such as `Rand.FromCents`), so mixing units fails to compile. Endpoints format amounts into
-  display strings with each unit's own `ToString`, so no unit reaches the web app.
+  display strings with each unit's own `ToString`, so no unit reaches the web app. A chart is no
+  exception: the API sends each point's position as a plain number for plotting only, and every axis
+  tick with its label already made, so the web app never formats or rounds a Price itself.
 - **Expected failures are results:** services return a `Core.Results` `Result<T>` (the value, or a
   `Rejection` with `FieldErrors`, or `Missing`) for anything a User can cause, and throw only for
   bugs. Endpoints map a failure to ProblemDetails with `failure.ToProblem()`:

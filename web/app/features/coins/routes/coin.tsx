@@ -1,5 +1,6 @@
 import { api, expectData, submitted, type FieldErrors } from "~/core/api/client";
 import { OrderHistory, OrderPanel } from "~/features/orders";
+import { PriceChart } from "../components/price-chart";
 import type { Route } from "./+types/coin";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -10,11 +11,18 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-/** An unknown ticker is a 404, which the root error boundary shows as the not-found page. */
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+/**
+ * An unknown ticker is a 404, which the root error boundary shows as the
+ * not-found page. `?range=` goes to the API as it is: the API reads it.
+ */
+export async function clientLoader({
+  request,
+  params,
+}: Route.ClientLoaderArgs) {
+  const range = new URL(request.url).searchParams.get("range") ?? undefined;
   return expectData(
     api.GET("/api/coins/{ticker}", {
-      params: { path: { ticker: params.ticker } },
+      params: { path: { ticker: params.ticker }, query: { range } },
     }),
   );
 }
@@ -49,7 +57,7 @@ export default function CoinPage({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { coin, creator, price, rand, holding, history } = loaderData;
+  const { coin, creator, price, rand, holding, chart, history } = loaderData;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -69,6 +77,8 @@ export default function CoinPage({
         <span className="text-sm text-muted-foreground">Price</span>
         <span className="block text-3xl font-semibold">{price}</span>
       </p>
+
+      <PriceChart chart={chart} />
 
       <div className="mt-8 grid items-start gap-8 md:grid-cols-[1fr_20rem]">
         <section className="md:order-last">

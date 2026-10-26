@@ -129,6 +129,15 @@ public sealed class TestExchange : IAsyncDisposable
         });
 
     /// <summary>
+    /// Relists the Coin with <paramref name="ticker"/>. There is no relisting service yet, so this clears the column
+    /// directly.
+    /// </summary>
+    public Task RelistAsync(string ticker) =>
+        WithServiceAsync<ExchangeDbContext>(db => db.Database.ExecuteSqlAsync(
+            $"UPDATE coins SET delisted_at = NULL WHERE ticker = {ticker}",
+            TestContext.Current.CancellationToken));
+
+    /// <summary>
     /// Places a Buy through the real Orders service as <paramref name="user"/> at <paramref name="at"/> (default
     /// <see cref="Now"/>). <paramref name="rand"/> is Rand as a User would type it. Throws if it's rejected.
     /// </summary>

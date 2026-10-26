@@ -205,6 +205,12 @@ export interface components {
             coins: components["schemas"]["ModeratedCoinView"][];
             editor: components["schemas"]["HoldingEditorView"];
         };
+        /** @description A tick on one of the chart's axes: where it sits, and how it reads. */
+        AxisTickView: {
+            /** Format: double */
+            value: number;
+            label: string;
+        };
         /**
          * @description Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;
          *     once it is delisted it says why the Order form is closed.
@@ -216,8 +222,8 @@ export interface components {
             delistedError: null | string;
         };
         /**
-         * @description The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
-         *     shows beside the amount, and its Recent Orders.
+         * @description The Coin page: its header, its Price now, the viewer's Rand and Holding of the Coin, which the Order form shows
+         *     beside the amount, its Price chart, and its Recent Orders.
          */
         CoinPageView: {
             coin: components["schemas"]["CoinHeaderView"];
@@ -225,6 +231,7 @@ export interface components {
             price: string;
             rand: string;
             holding: string;
+            chart: components["schemas"]["PriceChartView"];
             history: components["schemas"]["OrderHistoryView"];
         };
         /** @description A Coin as the User typed it into the Create Coin form. */
@@ -338,6 +345,34 @@ export interface components {
             holdings: components["schemas"]["PortfolioHoldingView"][];
             total: string;
         };
+        /**
+         * @description The Coin page's Price chart, ready to plot: the Range picker, each step's position and how its tooltip reads,
+         *     the ticks on both axes, and where the Delisted marker goes, if anywhere. `Range` is the Range shown, as
+         *     `?range=` names it. `DelistedAt` is null for a listed Coin and for one delisted before the Range began,
+         *     whose marker would fall off the axis.
+         */
+        PriceChartView: {
+            range: string;
+            ranges: components["schemas"]["RangeOptionView"][];
+            hasOrders: boolean;
+            points: components["schemas"]["PricePointView"][];
+            timeTicks: components["schemas"]["AxisTickView"][];
+            priceTicks: components["schemas"]["AxisTickView"][];
+            /** Format: int64 */
+            delistedAt: null | number;
+        };
+        /**
+         * @description One step of the line: when (epoch milliseconds) and the Price as a number of Rand, to plot, and the time and
+         *     the Price as the tooltip reads them.
+         */
+        PricePointView: {
+            /** Format: int64 */
+            at: number;
+            /** Format: double */
+            rand: number;
+            time: string;
+            price: string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -345,6 +380,11 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+        };
+        /** @description A Range on the Range picker: what `?range=` it links to, and how it reads. */
+        RangeOptionView: {
+            range: string;
+            label: string;
         };
         /** @description The Holding just saved, and its amount now. */
         SavedHoldingView: {
@@ -544,7 +584,9 @@ export interface operations {
     };
     GetCoinPage: {
         parameters: {
-            query?: never;
+            query?: {
+                range?: string;
+            };
             header?: never;
             path: {
                 ticker: string;
