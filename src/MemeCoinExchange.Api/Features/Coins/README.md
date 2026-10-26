@@ -12,8 +12,8 @@ The meme coins Users create, and the Reserve each one trades against, whose rati
     current User. 201 with its ticker, or a ValidationProblem with every broken rule under its field:
     400 when a field is blank or not a number, otherwise 422.
   - `GET /api/coins/{ticker}`: the Coin page (emoji, name, ticker, Creator, Price, and the current
-    User's Rand and Holding of the Coin for the Order form; once delisted, why it can't be Bought or
-    Sold). An unknown ticker is a 404 "Coin not found".
+    User's Rand and Holding of the Coin for the Order form; its Recent Orders, the latest 20 from
+    `Orders`; once delisted, why it can't be Bought or Sold). An unknown ticker is a 404 "Coin not found".
 - **Public façade:** `Coin` (with `IsDelisted` and `DelistedError`) and `Reserve`, whose
   constructors are `internal`; `ReserveAmounts` (a Reserve's Rand and Coins at one moment, and
   their Price); `CoinService` (`CreateAsync`, which runs every Create Coin rule and creates the Coin,
@@ -23,6 +23,7 @@ The meme coins Users create, and the Reserve each one trades against, whose rati
   back, inside the Order's transaction in `Orders`.
 - **Web app:** `web/app/features/coins`: `create-coin` (`/coins/new`), the `starting-price` resource
   route its fetcher loads, and `coin` (`/coins/:ticker`), which renders the Orders feature's
-  `OrderPanel` and posts its Orders.
-- **Depends on:** `Portfolio` for the Creator's Rand and Holdings; `Users` for the current User and
+  `OrderPanel` and `OrderHistory` and posts its Orders.
+- **Depends on:** `Orders` for a Coin's Recent Orders (`OrderHistoryService`, `OrderHistoryView`);
+  `Portfolio` for the Creator's Rand and Holdings; `Users` for the current User and
   each Coin's Creator.

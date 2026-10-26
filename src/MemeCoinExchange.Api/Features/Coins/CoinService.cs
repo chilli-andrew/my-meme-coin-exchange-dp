@@ -1,5 +1,6 @@
 using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Core.Results;
+using MemeCoinExchange.Features.Orders;
 using MemeCoinExchange.Features.Portfolio;
 using MemeCoinExchange.Features.Users;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MemeCoinExchange.Features.Coins;
 
 /// <summary>Creates Coins and finds them, with their Reserves.</summary>
-public sealed class CoinService(ExchangeDbContext db, HoldingService holdings)
+public sealed class CoinService(ExchangeDbContext db, HoldingService holdings, OrderHistoryService orderHistory)
 {
     /// <summary>
     /// Checks <paramref name="typed"/> against every Create Coin rule and, if it passes, creates it in one
@@ -49,7 +50,7 @@ public sealed class CoinService(ExchangeDbContext db, HoldingService holdings)
 
     /// <summary>
     /// The Coin with <paramref name="ticker"/>, delisted or not, with its Creator and Reserve, and what
-    /// <paramref name="viewer"/> holds to Buy or Sell it with.
+    /// <paramref name="viewer"/> holds to Buy or Sell it with, and its Recent Orders.
     /// </summary>
     public async Task<Result<CoinDetail>> GetDetailAsync(
         string ticker,
@@ -71,7 +72,8 @@ public sealed class CoinService(ExchangeDbContext db, HoldingService holdings)
             found.Handle,
             found.reserve,
             await holdings.GetRandAsync(viewer.Id, cancellationToken),
-            await holdings.GetCoinsAsync(viewer.Id, found.coin.Id, cancellationToken));
+            await holdings.GetCoinsAsync(viewer.Id, found.coin.Id, cancellationToken),
+            await orderHistory.ReadForCoinAsync(found.coin.Id, cancellationToken));
     }
 
     private async Task CheckAgainstDatabaseAsync(

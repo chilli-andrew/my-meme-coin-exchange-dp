@@ -1,5 +1,5 @@
 import { api, expectData, submitted, type FieldErrors } from "~/core/api/client";
-import { OrderPanel } from "~/features/orders";
+import { OrderHistory, OrderPanel } from "~/features/orders";
 import type { Route } from "./+types/coin";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -49,7 +49,7 @@ export default function CoinPage({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { coin, creator, price, rand, holding } = loaderData;
+  const { coin, creator, price, rand, holding, history } = loaderData;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -79,6 +79,19 @@ export default function CoinPage({
             result={actionData?.errors}
             delistedError={coin.delistedError}
           />
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold">Recent Orders</h2>
+          {history.rows.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Nobody has placed an Order on this Coin.
+            </p>
+          ) : (
+            <div className="mt-2">
+              <OrderHistory history={history} />
+            </div>
+          )}
         </section>
       </div>
     </main>

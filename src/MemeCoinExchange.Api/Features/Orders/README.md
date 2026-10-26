@@ -1,12 +1,14 @@
 # Orders
 
 Buying and selling: the constant-product maths that fills an Order, every rejection a User can fix,
-and Quotes.
+Quotes, and the Order history.
 
 - **Owns:** the `orders` table (`Order` and `OrderSide`, mapped by `OrderConfiguration`). Each
   Order records the Reserve it left behind (`reserve_rand`, `reserve_coins`), so its Price is read
   off the row (`Order.RecordedPrice`) rather than replayed through the maths.
-- **Endpoints** (`OrdersEndpoints`, under `/api/coins/{ticker}`):
+- **Endpoints** (`OrdersEndpoints`):
+  - `GET /api/orders`: Your Orders, every Order the current User has placed, newest first (ties
+    broken by the later Order), naming each Coin, on one page with no paging.
   - `GET /api/coins/{ticker}/quote?side=buy|sell&amount=`: the live Quote for the current User:
     the Rand and Coins the Order would give and get and the Price it would leave behind, or the
     rejection the Order would get.
@@ -19,12 +21,18 @@ and Quotes.
     before the amount is judged.
 - **Public façade:** `OrderService` (`QuoteOrderAsync`; `PlaceOrderAsync`, which takes the instant
   the Order is placed at); `ConstantProduct.FillOrder`, the pure maths both use; `Fill` (what an
-  Order gives and gets, and the Reserve it records, with its `RecordedPrice`); `OrderSide`.
+  Order gives and gets, and the Reserve it records, with its `RecordedPrice`); `OrderSide`;
+  `OrderHistoryService` (`ReadForCoinAsync`, a Coin's latest 20 Orders naming each User, which the
+  Coin page shows as Recent Orders; `ReadForUserAsync`, all of a User's naming each Coin), returning
+  an `OrderHistory` of `OrderHistoryEntry`s whose identity is `PlacedBy` or `PlacedIn`; and
+  `OrderHistoryView`, the display-ready history, public because the Coin page embeds it. Each row's
+  Price is the one the Order recorded, never recomputed.
 - **Web app:** `web/app/features/orders`: the `quote` resource route the Order form's fetcher loads,
-  and the `OrderPanel` (Buy and Sell tabs over one `OrderForm` each) that the Coin page renders and
-  posts to.
+  the `OrderPanel` (Buy and Sell tabs over one `OrderForm` each) that the Coin page renders and
+  posts to, `your-orders` (`/orders`), and the `OrderHistory` table both pages render.
 - **Depends on:** `Coins` for the Coin, its Reserve (as `ReserveAmounts`) and why a delisted Coin
-  can't be traded; `Portfolio` for the two Holdings an Order moves; `Users` for the current User.
+  can't be traded, and each Coin's emoji and ticker in Your Orders; `Portfolio` for the two Holdings
+  an Order moves; `Users` for the current User and to name who placed each Order.
 
 `FillOrder` is pure: `PlaceOrderAsync` re-reads the Reserve and both Holdings inside its
 transaction and hands them over, so an Order fills against the Reserve as it stands, never against
