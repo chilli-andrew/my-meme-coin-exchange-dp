@@ -28,7 +28,9 @@ Price history and Holdings stay, and its Price chart stops where it was delisted
 - **Public façade:** `Coin` (with `IsDelisted` and `DelistedError`) and `Reserve`, whose
   constructors are `internal`; `ReserveAmounts` (a Reserve's Rand and Coins at one moment, and
   their Price); `CoinService` (`CreateAsync`, which runs every Create Coin rule and creates the Coin,
-  its Reserve and the Creator's Holdings in one transaction; `GetDetailAsync`, for a viewer; `DelistAsync`, which takes the instant it delists at, and
+  its Reserve and the Creator's Holdings in one transaction; `GetDetailAsync`, for a viewer; `FindAsync`, a Coin with its
+  Creator's handle and its Reserve as a `CoinWithReserve`, the one query every read of a Coin builds
+  on, which Orders and the seed use too; `DelistAsync`, which takes the instant it delists at, and
   `RelistAsync`, which the Admin endpoints and the seed call);
   `NewCoin` (a Coin as typed, which the seed and tests create Coins from too); `CoinDetail`;
   `StartingReserve` (80% of the supply, the starting Price); `ChartRange` (24h, 7d, 30d, all, and

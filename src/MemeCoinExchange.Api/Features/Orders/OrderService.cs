@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MemeCoinExchange.Features.Orders;
 
 /// <summary>Quotes and places Buys and Sells of a Coin against its Reserve.</summary>
-public sealed class OrderService(ExchangeDbContext db, HoldingService holdings)
+public sealed class OrderService(ExchangeDbContext db, CoinService coins, HoldingService holdings)
 {
     /// <summary>
     /// What an Order of <paramref name="amount"/> (Rand for a Buy, Coins for a Sell, as typed) would do right now,
@@ -22,8 +22,7 @@ public sealed class OrderService(ExchangeDbContext db, HoldingService holdings)
         string amount,
         CancellationToken cancellationToken = default)
     {
-        var found = await FindCoinAsync(ticker, cancellationToken);
-        if (found is null)
+        if (await coins.FindAsync(ticker, cancellationToken) is not { } found)
         {
             return Missing.Coin;
         }
@@ -46,8 +45,7 @@ public sealed class OrderService(ExchangeDbContext db, HoldingService holdings)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var found = await FindCoinAsync(ticker, cancellationToken);
-        if (found is null)
+        if (await coins.FindAsync(ticker, cancellationToken) is not { } found)
         {
             return Missing.Coin;
         }
@@ -84,7 +82,7 @@ public sealed class OrderService(ExchangeDbContext db, HoldingService holdings)
 
     private async Task<Result<Fill>> FillAsync(
         User user,
-        CoinAndReserve found,
+        CoinWithReserve found,
         OrderSide side,
         string amount,
         CancellationToken cancellationToken)
@@ -96,16 +94,7 @@ public sealed class OrderService(ExchangeDbContext db, HoldingService holdings)
             return new Rejection(errors);
         }
         var rand = await holdings.GetRandAsync(user.Id, cancellationToken);
-        var coins = await holdings.GetCoinsAsync(user.Id, found.Coin.Id, cancellationToken);
-        return ConstantProduct.FillOrder(side, amount, found.Reserve, rand, coins, found.Coin.Ticker);
+        var held = await holdings.GetCoinsAsync(user.Id, found.Coin.Id, cancellationToken);
+        return ConstantProduct.FillOrder(side, amount, found.Reserve.Amounts, rand, held, found.Coin.Ticker);
     }
-
-    /// <summary>The Coin with <paramref name="ticker"/> and its Reserve as it stands, or null if there is none.</summary>
-    private Task<CoinAndReserve?> FindCoinAsync(string ticker, CancellationToken cancellationToken) =>
-        (from coin in db.Set<Coin>().AsNoTracking()
-         join reserve in db.Set<Reserve>().AsNoTracking() on coin.Id equals reserve.CoinId
-         where coin.Ticker == ticker
-         select new CoinAndReserve(coin, new ReserveAmounts(reserve.Rand, reserve.Coins))).SingleOrDefaultAsync(cancellationToken);
-
-    private sealed record CoinAndReserve(Coin Coin, ReserveAmounts Reserve);
 }

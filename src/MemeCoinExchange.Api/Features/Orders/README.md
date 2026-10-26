@@ -33,8 +33,8 @@ Quotes, and the Order history.
 - **Web app:** `web/app/features/orders`: the `quote` resource route the Order form's fetcher loads,
   the `OrderPanel` (Buy and Sell tabs over one `OrderForm` each) that the Coin page renders and
   posts to, `your-orders` (`/orders`), and the `OrderHistory` table both pages render.
-- **Depends on:** `Coins` for the Coin, its Reserve (as `ReserveAmounts`) and why a delisted Coin
-  can't be traded, and each Coin's emoji and ticker in Your Orders; `Portfolio` for the two Holdings
+- **Depends on:** `Coins` for the Coin and its Reserve (`CoinService.FindAsync`, re-read inside the
+  Order's transaction), why a delisted Coin can't be traded, and each Coin's emoji and ticker in Your Orders; `Portfolio` for the two Holdings
   an Order moves; `Users` for the current User and to name who placed each Order.
 
 `FillOrder` is pure: `PlaceOrderAsync` re-reads the Reserve and both Holdings inside its
