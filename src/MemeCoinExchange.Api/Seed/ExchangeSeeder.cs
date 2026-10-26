@@ -1,12 +1,10 @@
 using System.Globalization;
-using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Core.Money;
 using MemeCoinExchange.Core.Results;
 using MemeCoinExchange.Features.Coins;
 using MemeCoinExchange.Features.Orders;
 using MemeCoinExchange.Features.Portfolio;
 using MemeCoinExchange.Features.Users;
-using Microsoft.EntityFrameworkCore;
 
 namespace MemeCoinExchange.Seed;
 
@@ -21,7 +19,6 @@ namespace MemeCoinExchange.Seed;
 /// file, so one is never picked up and carried on.
 /// </remarks>
 internal sealed class ExchangeSeeder(
-    ExchangeDbContext db,
     UserService users,
     HoldingService holdings,
     CoinService coins,
@@ -125,19 +122,15 @@ internal sealed class ExchangeSeeder(
     /// </summary>
     private async Task PlaceOrderAsync(SeedRun run, PlannedOrder order, CancellationToken cancellationToken)
     {
-        // The seed's one read of its own, to size the Order (ADR 0001).
-        var found = await (
-            from coin in db.Set<Coin>().AsNoTracking()
-            join reserve in db.Set<Reserve>().AsNoTracking() on coin.Id equals reserve.CoinId
-            where coin.Ticker == order.Ticker
-            select new { coin.Id, reserve.Rand, reserve.Coins }).SingleOrDefaultAsync(cancellationToken)
+        // Read through the Coins façade like any other feature, to size the Order (ADR 0001).
+        var found = await coins.FindAsync(order.Ticker, cancellationToken)
             ?? throw new InvalidOperationException($"The seed has no Coin {order.Ticker}");
 
         if (order.Side == OrderSide.Buy)
         {
             // Only the User picked: a Buy they can't afford is skipped.
             var handle = order.Handles[0];
-            if (await BuyAmountAsync(run, handle, order.Size, found.Rand, cancellationToken) is { } rand)
+            if (await BuyAmountAsync(run, handle, order.Size, found.Reserve.Rand, cancellationToken) is { } rand)
             {
                 await FillAsync(run, order, handle, rand.ToInput(), cancellationToken);
             }
@@ -148,7 +141,8 @@ internal sealed class ExchangeSeeder(
         {
             foreach (var handle in order.Handles)
             {
-                var selling = await SellAmountAsync(run, handle, found.Id, order.Size, found.Coins, inFull, cancellationToken);
+                var selling = await SellAmountAsync(
+                    run, handle, found.Coin.Id, order.Size, found.Reserve.Coins, inFull, cancellationToken);
                 if (selling is { } coinsToSell
                     && await FillAsync(run, order, handle, coinsToSell.ToInput(), cancellationToken))
                 {
