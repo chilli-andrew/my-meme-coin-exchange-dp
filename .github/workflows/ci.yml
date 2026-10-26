@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, course]
+  pull_request:
+
+jobs:
+  checks:
+    name: main and every Checkpoint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      - name: Check this commit, main and each Checkpoint on course
+        run: bash scripts/ci-checkpoints.sh
