@@ -29,7 +29,8 @@ internal static class ResetCommand
         }
 
         await db.Database.MigrateAsync();
-        await scope.ServiceProvider.GetRequiredService<ExchangeSeeder>().SeedAsync();
+        var now = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
+        await scope.ServiceProvider.GetRequiredService<ExchangeSeeder>().SeedAsync(now);
 
         Console.WriteLine($"Reset {file}: migrated and seeded.");
         return 0;
