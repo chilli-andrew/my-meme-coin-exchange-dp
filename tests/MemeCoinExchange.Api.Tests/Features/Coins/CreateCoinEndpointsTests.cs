@@ -235,8 +235,7 @@ public sealed class CreateCoinEndpointsTests
     {
         await using var exchange = await StartWithChloeAsync();
         await SubmitAsync(exchange, Braai);
-        await exchange.WithServiceAsync<ExchangeDbContext>(db => db.Database.ExecuteSqlAsync(
-            $"UPDATE coins SET delisted_at = {TestExchange.Now.ToUnixTimeMilliseconds()}", Cancellation));
+        await exchange.DelistAsync("BRAAI");
 
         var response = await SubmitAsync(exchange, Braai);
 

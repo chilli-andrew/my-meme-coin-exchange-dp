@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MemeCoinExchange.Features.Coins;
 
-/// <summary>Creates Coins and finds them, with their Reserves.</summary>
+/// <summary>Creates, finds, delists and relists Coins, with their Reserves.</summary>
 public sealed class CoinService(
     ExchangeDbContext db,
     HoldingService holdings,
@@ -51,6 +51,24 @@ public sealed class CoinService(
         await transaction.CommitAsync(cancellationToken);
         return created;
     }
+
+    /// <summary>
+    /// Delists the Coin with <paramref name="ticker"/> at <paramref name="delistedAt"/>: it leaves the Exchange and
+    /// every Buy and Sell on it is refused, while its page, Orders, Price history and Holdings all stay. Delisting a
+    /// delisted Coin again moves when it was delisted to <paramref name="delistedAt"/>.
+    /// </summary>
+    public Task<Result<Coin>> DelistAsync(
+        string ticker,
+        DateTimeOffset delistedAt,
+        CancellationToken cancellationToken = default) =>
+        ModerateAsync(ticker, coin => coin.Delist(delistedAt), cancellationToken);
+
+    /// <summary>
+    /// Relists the Coin with <paramref name="ticker"/>: it is back on the Exchange and tradable, and its Price chart
+    /// carries on from now. Relisting a listed Coin changes nothing.
+    /// </summary>
+    public Task<Result<Coin>> RelistAsync(string ticker, CancellationToken cancellationToken = default) =>
+        ModerateAsync(ticker, coin => coin.Relist(), cancellationToken);
 
     /// <summary>
     /// The Coin with <paramref name="ticker"/>, delisted or not, with its Creator and Reserve, and what
@@ -114,6 +132,20 @@ public sealed class CoinService(
         });
         ordering.Sort(rows);
         return rows;
+    }
+
+    private async Task<Result<Coin>> ModerateAsync(
+        string ticker,
+        Action<Coin> moderate,
+        CancellationToken cancellationToken)
+    {
+        if (await db.Set<Coin>().SingleOrDefaultAsync(c => c.Ticker == ticker, cancellationToken) is not { } coin)
+        {
+            return Missing.Coin;
+        }
+        moderate(coin);
+        await db.SaveChangesAsync(cancellationToken);
+        return coin;
     }
 
     private async Task CheckAgainstDatabaseAsync(

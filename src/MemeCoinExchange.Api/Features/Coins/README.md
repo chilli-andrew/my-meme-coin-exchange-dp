@@ -1,6 +1,8 @@
 # Coins
 
 The meme coins Users create, and the Reserve each one trades against, whose ratio sets the Coin's Price.
+An Admin can delist a Coin: it leaves the Exchange and can't be Bought or Sold, but its page, Orders,
+Price history and Holdings stay, and its Price chart stops where it was delisted until it is relisted.
 
 - **Owns:** the `coins` table (`Coin`, mapped by `CoinConfiguration`) and the `reserves` table
   (`Reserve`, mapped by `ReserveConfiguration`).
@@ -19,14 +21,15 @@ The meme coins Users create, and the Reserve each one trades against, whose rati
     400 when a field is blank or not a number, otherwise 422.
   - `GET /api/coins/{ticker}?range=24h|7d|30d|all`: the Coin page (emoji, name, ticker, Creator,
     Price, and the current User's Rand and Holding of the Coin for the Order form; its Recent Orders,
-    the latest 20 from `Orders`; once delisted, why it can't be Bought or Sold), and its Price chart
+    the latest 20 from `Orders`; once delisted, when it was delisted and why it can't be Bought or Sold), and its Price chart
     over the Range (7d for anything else): the Range picker, each step's position, time and Price,
     both axes' ticks with their labels, and where the Delisted marker goes. An unknown ticker is a
     404 "Coin not found".
 - **Public façade:** `Coin` (with `IsDelisted` and `DelistedError`) and `Reserve`, whose
   constructors are `internal`; `ReserveAmounts` (a Reserve's Rand and Coins at one moment, and
   their Price); `CoinService` (`CreateAsync`, which runs every Create Coin rule and creates the Coin,
-  its Reserve and the Creator's Holdings in one transaction; `GetDetailAsync`, for a viewer);
+  its Reserve and the Creator's Holdings in one transaction; `GetDetailAsync`, for a viewer; `DelistAsync`, which takes the instant it delists at, and
+  `RelistAsync`, which the Admin endpoints and the seed call);
   `NewCoin` (a Coin as typed, which the seed and tests create Coins from too); `CoinDetail`;
   `StartingReserve` (80% of the supply, the starting Price); `ChartRange` (24h, 7d, 30d, all, and
   parsing `?range=`); `PriceSeriesService` (`GetAsync` for one Coin, `GetByCoinAsync` for many in two

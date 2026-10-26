@@ -46,6 +46,12 @@ public sealed class Coin
 
     public bool IsDelisted => DelistedAt is not null;
 
+    /// <summary>Takes the Coin off the Exchange at <paramref name="at"/>. Delisting it again restamps when.</summary>
+    internal void Delist(DateTimeOffset at) => DelistedAt = at;
+
+    /// <summary>Puts the Coin back on the Exchange, by forgetting when it was delisted.</summary>
+    internal void Relist() => DelistedAt = null;
+
     /// <summary>Why a delisted Coin can't be Bought or Sold, as the Quote, the Order and the Order form say it.</summary>
     public string DelistedError => $"{Ticker} is delisted, so it can't be Bought or Sold";
 }

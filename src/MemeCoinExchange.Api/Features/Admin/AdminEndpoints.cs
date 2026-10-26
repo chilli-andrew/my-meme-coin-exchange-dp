@@ -1,4 +1,5 @@
 using MemeCoinExchange.Core.Results;
+using MemeCoinExchange.Features.Coins;
 using MemeCoinExchange.Features.Users;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -15,6 +16,14 @@ internal static class AdminEndpoints
         admin.MapPut("/holdings", SetHolding)
             .WithName(nameof(SetHolding))
             .ProducesRejections()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        admin.MapPost("/coins/{ticker}/delist", DelistCoin)
+            .WithName(nameof(DelistCoin))
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        admin.MapPost("/coins/{ticker}/relist", RelistCoin)
+            .WithName(nameof(RelistCoin))
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -47,5 +56,32 @@ internal static class AdminEndpoints
             return failure.ToProblem();
         }
         return TypedResults.Ok(SavedHoldingView.From(saved));
+    }
+
+    private static async Task<Results<Ok<ModeratedCoinView>, ProblemHttpResult>> DelistCoin(
+        string ticker,
+        CoinService coins,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        var result = await coins.DelistAsync(ticker, time.GetUtcNow(), cancellationToken);
+        if (!result.TryGetValue(out var coin, out var failure))
+        {
+            return failure.ToProblem();
+        }
+        return TypedResults.Ok(ModeratedCoinView.From(coin));
+    }
+
+    private static async Task<Results<Ok<ModeratedCoinView>, ProblemHttpResult>> RelistCoin(
+        string ticker,
+        CoinService coins,
+        CancellationToken cancellationToken)
+    {
+        var result = await coins.RelistAsync(ticker, cancellationToken);
+        if (!result.TryGetValue(out var coin, out var failure))
+        {
+            return failure.ToProblem();
+        }
+        return TypedResults.Ok(ModeratedCoinView.From(coin));
     }
 }

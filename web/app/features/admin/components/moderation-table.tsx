@@ -1,18 +1,12 @@
-import { href, Link } from "react-router";
+import { Form, href, Link } from "react-router";
 import type { Schemas } from "~/core/api/client";
 import { Badge } from "~/core/components/ui/badge";
-import {
-  Table,
-  TBody,
-  Td,
-  Th,
-  THead,
-  Tr,
-} from "~/core/components/ui/table";
+import { Button } from "~/core/components/ui/button";
+import { Table, TBody, Td, Th, THead, Tr } from "~/core/components/ui/table";
 
 /**
- * Every Coin, oldest first, with whether it is listed. Each row's last cell
- * is where its Delist or Relist button goes.
+ * Every Coin, oldest first, with whether it is listed, and a button that
+ * Delists a listed Coin or Relists a delisted one.
  */
 export function ModerationTable({
   coins,
@@ -55,7 +49,19 @@ export function ModerationTable({
                 </Badge>
               </Td>
               {/* Not `numeric`: right-aligned buttons, not a column of figures. */}
-              <Td className="pr-0 text-right" />
+              <Td className="pr-0 text-right">
+                <Form method="post">
+                  <input type="hidden" name="ticker" value={coin.ticker} />
+                  <input
+                    type="hidden"
+                    name="intent"
+                    value={coin.isDelisted ? "relist" : "delist"}
+                  />
+                  <Button type="submit" variant="outline" size="sm">
+                    {coin.isDelisted ? "Relist" : "Delist"}
+                  </Button>
+                </Form>
+              </Td>
             </Tr>
           ))}
         </TBody>

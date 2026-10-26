@@ -297,6 +297,19 @@ public sealed class PlaceOrderEndpointsTests
     }
 
     [Fact]
+    public async Task A_relisted_coin_can_be_bought_again()
+    {
+        await using var braai = await BraaiExchange.StartAsync();
+        await braai.Exchange.DelistAsync("BRAAI");
+        await braai.Exchange.RelistAsync("BRAAI");
+
+        var response = await PostAsync(braai.Exchange, "BRAAI", new { side = "buy", amount = "100" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(await OrdersAsync(braai.Exchange));
+    }
+
+    [Fact]
     public async Task Rand_and_coins_are_conserved_and_the_reserve_product_never_falls_across_many_orders()
     {
         await using var braai = await BraaiExchange.StartAsync();

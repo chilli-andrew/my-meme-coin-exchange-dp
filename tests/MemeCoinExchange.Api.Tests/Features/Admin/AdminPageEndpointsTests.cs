@@ -1,9 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Core.Money;
 using MemeCoinExchange.Features.Portfolio;
-using Microsoft.EntityFrameworkCore;
 using static MemeCoinExchange.Tests.Features.Admin.AdminTesting;
 
 namespace MemeCoinExchange.Tests.Features.Admin;
@@ -50,12 +48,10 @@ public sealed class AdminPageEndpointsTests
     public async Task Lists_every_coin_oldest_first_listed_and_delisted()
     {
         await using var braai = await BraaiExchange.StartAsync();
-        var rugpul = await braai.Exchange.CreateCoinAsync(
+        await braai.Exchange.CreateCoinAsync(
             braai.Bob, "Rug Pull", "RUGPUL", "🪤", supplyCoins: 1_000, startingLiquidityRand: 1_000);
-        // 11:00 in Johannesburg, three hours before Now. Written straight to the table until Coins can delist.
-        var delistedAt = TestExchange.Now.AddHours(-3).ToUnixTimeMilliseconds();
-        await braai.Exchange.WithServiceAsync<ExchangeDbContext>(db => db.Database.ExecuteSqlAsync(
-            $"UPDATE coins SET delisted_at = {delistedAt} WHERE id = {rugpul.Id}", Cancellation));
+        // 11:00 in Johannesburg, three hours before Now.
+        await braai.Exchange.DelistAsync("RUGPUL", TestExchange.Now.AddHours(-3));
 
         var page = await LoadAsync(braai);
 

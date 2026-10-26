@@ -89,6 +89,18 @@ public sealed class ExchangeEndpointsTests
     }
 
     [Fact]
+    public async Task Puts_a_relisted_coin_back()
+    {
+        await using var exchange = await StartWithThreeCoinsAsync();
+        await exchange.DelistAsync("WOOF", HoursAgo(6));
+        await exchange.RelistAsync("WOOF");
+
+        var page = await LoadAsync(exchange);
+
+        Assert.Equal(["ZEBRA", "RHINO", "WOOF"], TickersOf(page));
+    }
+
+    [Fact]
     public async Task Lists_nothing_when_there_are_no_coins()
     {
         await using var exchange = await TestExchange.StartAsync();

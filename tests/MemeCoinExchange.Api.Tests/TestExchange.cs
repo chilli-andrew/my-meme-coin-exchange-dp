@@ -116,26 +116,15 @@ public sealed class TestExchange : IAsyncDisposable
     }
 
     /// <summary>
-    /// Delists the Coin with <paramref name="ticker"/> at <paramref name="at"/> (default <see cref="Now"/>). There is
-    /// no delisting service yet, so this writes the column directly.
+    /// Delists the Coin with <paramref name="ticker"/> through the real Coins service at <paramref name="at"/>
+    /// (default <see cref="Now"/>). Throws if there is no such Coin.
     /// </summary>
     public Task DelistAsync(string ticker, DateTimeOffset? at = null) =>
-        WithServiceAsync<ExchangeDbContext>(db =>
-        {
-            var delistedAt = (at ?? Now).ToUnixTimeMilliseconds();
-            return db.Database.ExecuteSqlAsync(
-                $"UPDATE coins SET delisted_at = {delistedAt} WHERE ticker = {ticker}",
-                TestContext.Current.CancellationToken);
-        });
+        ModerateAsync(ticker, coins => coins.DelistAsync(ticker, at ?? Now, TestContext.Current.CancellationToken));
 
-    /// <summary>
-    /// Relists the Coin with <paramref name="ticker"/>. There is no relisting service yet, so this clears the column
-    /// directly.
-    /// </summary>
+    /// <summary>Relists the Coin with <paramref name="ticker"/> through the real Coins service. Throws if there is no such Coin.</summary>
     public Task RelistAsync(string ticker) =>
-        WithServiceAsync<ExchangeDbContext>(db => db.Database.ExecuteSqlAsync(
-            $"UPDATE coins SET delisted_at = NULL WHERE ticker = {ticker}",
-            TestContext.Current.CancellationToken));
+        ModerateAsync(ticker, coins => coins.RelistAsync(ticker, TestContext.Current.CancellationToken));
 
     /// <summary>
     /// Places a Buy through the real Orders service as <paramref name="user"/> at <paramref name="at"/> (default
@@ -176,6 +165,15 @@ public sealed class TestExchange : IAsyncDisposable
             throw new InvalidOperationException($"Could not {side} {amount} {ticker}: {Describe(failure)}");
         }
         return fill;
+    }
+
+    private async Task ModerateAsync(string ticker, Func<CoinService, Task<Result<Coin>>> moderate)
+    {
+        var result = await WithServiceAsync(moderate);
+        if (!result.TryGetValue(out _, out var failure))
+        {
+            throw new InvalidOperationException($"Could not moderate {ticker}: {Describe(failure)}");
+        }
     }
 
     private static string Describe(Failure failure) => failure is Rejection rejection

@@ -27,7 +27,8 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 
 /**
  * The page's forms post here, each naming its `intent`; each intent calls
- * its own Admin endpoint. A refused amount comes back as field errors.
+ * its own Admin endpoint. A refused amount comes back as field errors; after
+ * a Delist or Relist the page reloads to show the Coin's new status.
  */
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const form = await request.formData();
@@ -44,6 +45,20 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       );
       return result.ok ? null : { errors: result.errors };
     }
+    case "delist":
+      await expectData(
+        api.POST("/api/admin/coins/{ticker}/delist", {
+          params: { path: { ticker: fieldOf(form, "ticker") } },
+        }),
+      );
+      return null;
+    case "relist":
+      await expectData(
+        api.POST("/api/admin/coins/{ticker}/relist", {
+          params: { path: { ticker: fieldOf(form, "ticker") } },
+        }),
+      );
+      return null;
     default:
       throw new Response(null, { status: 400, statusText: "Bad Request" });
   }

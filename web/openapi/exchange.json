@@ -389,6 +389,106 @@
         }
       }
     },
+    "/api/admin/coins/{ticker}/delist": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DelistCoin",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratedCoinView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/coins/{ticker}/relist": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "RelistCoin",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratedCoinView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/orders": {
       "get": {
         "tags": [
@@ -617,6 +717,7 @@
           "emoji",
           "name",
           "ticker",
+          "delistedAt",
           "delistedError"
         ],
         "type": "object",
@@ -630,6 +731,12 @@
           "ticker": {
             "type": "string"
           },
+          "delistedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "delistedError": {
             "type": [
               "null",
@@ -637,7 +744,7 @@
             ]
           }
         },
-        "description": "Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;\nonce it is delisted it says why the Order form is closed."
+        "description": "Who a Coin is, as the top of its page shows it. While the Coin is listed, when it was delisted and its delisted\nerror are both null; once it is delisted, the banner says when (`14 Mar 2026, 11:00`) and the error says why\nthe Order form is closed."
       },
       "CoinPageView": {
         "required": [

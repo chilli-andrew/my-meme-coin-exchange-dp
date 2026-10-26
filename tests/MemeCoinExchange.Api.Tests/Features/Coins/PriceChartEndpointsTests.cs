@@ -189,6 +189,20 @@ public sealed class PriceChartEndpointsTests
         Assert.Null(chart.DelistedAt);
     }
 
+    [Fact]
+    public async Task A_relisted_coins_line_runs_on_to_now_with_no_marker()
+    {
+        await using var braai = await BraaiExchange.StartAsync(HoursAgo(48));
+        await braai.Exchange.DelistAsync("BRAAI", HoursAgo(6));
+        await braai.Exchange.RelistAsync("BRAAI");
+        await braai.Exchange.BuyAsync(braai.Bob, "BRAAI", "100", HoursAgo(1));
+
+        var chart = await ChartOfAsync(braai, "?range=24h");
+
+        Assert.Null(chart.DelistedAt);
+        Assert.Equal(["-24h R2.50", "-1h R2.76", "now R2.76"], Relative(chart));
+    }
+
     /// <summary>Each step as its hours before now and its Price, e.g. <c>-12h R3.67</c>, for a readable assertion.</summary>
     private static string[] Relative(Chart chart) =>
         [.. StepsOf(chart).Select(step => step.Item1 == Now

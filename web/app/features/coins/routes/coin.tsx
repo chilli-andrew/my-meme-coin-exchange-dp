@@ -1,4 +1,9 @@
-import { api, expectData, submitted, type FieldErrors } from "~/core/api/client";
+import {
+  api,
+  expectData,
+  submitted,
+  type FieldErrors,
+} from "~/core/api/client";
 import { OrderHistory, OrderPanel } from "~/features/orders";
 import { PriceChart } from "../components/price-chart";
 import type { Route } from "./+types/coin";
@@ -73,6 +78,16 @@ export default function CoinPage({
           <p className="text-sm text-muted-foreground">Created by @{creator}</p>
         </div>
       </div>
+      {coin.delistedAt !== null && (
+        <p
+          role="status"
+          className="mt-6 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm"
+        >
+          <span className="font-medium">Delisted</span> on {coin.delistedAt}.{" "}
+          {coin.ticker} can no longer be Bought or Sold, and its Price stopped
+          moving then.
+        </p>
+      )}
       <p className="mt-6">
         <span className="text-sm text-muted-foreground">Price</span>
         <span className="block text-3xl font-semibold">{price}</span>

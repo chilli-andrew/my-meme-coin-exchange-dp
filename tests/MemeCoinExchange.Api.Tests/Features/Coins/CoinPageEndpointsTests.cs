@@ -8,7 +8,7 @@ public sealed class CoinPageEndpointsTests
 {
     private sealed record CoinPage(CoinHeader Coin, string Creator, string Price, string Rand, string Holding);
 
-    private sealed record CoinHeader(string Emoji, string Name, string Ticker, string? DelistedError);
+    private sealed record CoinHeader(string Emoji, string Name, string Ticker, string? DelistedAt, string? DelistedError);
 
     private sealed record Problem(int Status, string Title);
 
@@ -39,7 +39,7 @@ public sealed class CoinPageEndpointsTests
         var page = await braai.Exchange.CreateClient().GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
 
         Assert.Equal(
-            new CoinPage(new CoinHeader("🔥", "Braai Coin", "BRAAI", null), "chloe", "R2.50", "R0.00", "0"),
+            new CoinPage(new CoinHeader("🔥", "Braai Coin", "BRAAI", null, null), "chloe", "R2.50", "R0.00", "0"),
             page);
     }
 
@@ -55,14 +55,28 @@ public sealed class CoinPageEndpointsTests
     }
 
     [Fact]
-    public async Task A_delisted_coin_says_why_it_cannot_be_bought_or_sold()
+    public async Task A_delisted_coin_says_when_it_was_delisted_and_why_it_cannot_be_bought_or_sold()
     {
         await using var braai = await BraaiExchange.StartAsync();
-        await braai.Exchange.DelistAsync("BRAAI");
+        await braai.Exchange.DelistAsync("BRAAI", TestExchange.Now.AddHours(-6));
 
         var page = await braai.Exchange.CreateClient().GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
 
-        Assert.Equal("BRAAI is delisted, so it can't be Bought or Sold", page!.Coin.DelistedError);
+        Assert.Equal(
+            new CoinHeader("🔥", "Braai Coin", "BRAAI", "14 Mar 2026, 08:00", "BRAAI is delisted, so it can't be Bought or Sold"),
+            page!.Coin);
+    }
+
+    [Fact]
+    public async Task A_relisted_coin_has_no_banner_and_can_be_traded_again()
+    {
+        await using var braai = await BraaiExchange.StartAsync();
+        await braai.Exchange.DelistAsync("BRAAI", TestExchange.Now.AddHours(-6));
+        await braai.Exchange.RelistAsync("BRAAI");
+
+        var page = await braai.Exchange.CreateClient().GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
+
+        Assert.Equal((null, null), (page!.Coin.DelistedAt, page.Coin.DelistedError));
     }
 
     [Fact]

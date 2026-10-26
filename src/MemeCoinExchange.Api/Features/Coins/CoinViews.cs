@@ -1,3 +1,4 @@
+using MemeCoinExchange.Core.Time;
 using MemeCoinExchange.Features.Orders;
 
 namespace MemeCoinExchange.Features.Coins;
@@ -47,13 +48,24 @@ internal sealed record CoinPageView(
 }
 
 /// <summary>
-/// Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;
-/// once it is delisted it says why the Order form is closed.
+/// Who a Coin is, as the top of its page shows it. While the Coin is listed, when it was delisted and its delisted
+/// error are both null; once it is delisted, the banner says when (<c>14 Mar 2026, 11:00</c>) and the error says why
+/// the Order form is closed.
 /// </summary>
-internal sealed record CoinHeaderView(string Emoji, string Name, string Ticker, string? DelistedError)
+internal sealed record CoinHeaderView(
+    string Emoji,
+    string Name,
+    string Ticker,
+    string? DelistedAt,
+    string? DelistedError)
 {
     public static CoinHeaderView From(Coin coin) =>
-        new(coin.Emoji, coin.Name, coin.Ticker, coin.IsDelisted ? coin.DelistedError : null);
+        new(
+            coin.Emoji,
+            coin.Name,
+            coin.Ticker,
+            coin.DelistedAt is { } delistedAt ? SouthAfricanTime.Format(delistedAt) : null,
+            coin.IsDelisted ? coin.DelistedError : null);
 }
 
 /// <summary>
