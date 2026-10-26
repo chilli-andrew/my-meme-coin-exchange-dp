@@ -20,7 +20,8 @@ Moderation: the Admin page, for delisting and relisting Coins and editing Holdin
     is a 404.
   - `PUT /api/admin/holdings` `{ user, holding, amount }`: replace that Holding with the amount
     typed, Rand to the cent or a Coin to a millionth. An unknown User or Coin is a 404; an amount
-    that isn't a number or has too many decimal places is a 400; a negative one is a 422.
+    that isn't a number or has too many decimal places is a 400; a negative one ("Enter zero or more")
+    or one too large to hold ("Enter a smaller amount") is a 422.
 - **Public façade:** none. No other feature uses `Admin`.
 - **Web app:** `web/app/features/admin`: the `admin` route (`/admin`), whose `clientAction` calls
   the endpoint its form's `intent` names, with the `ModerationTable` and `HoldingEditor`.

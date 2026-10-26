@@ -15,7 +15,8 @@ Price history and Holdings stay, and its Price chart stops where it was delisted
     search or filter.
   - `GET /api/coins/new`: what the Create Coin form shows, the current User's Rand.
   - `GET /api/coins/new/starting-price?totalSupply=&startingLiquidity=`: the starting Price the form
-    previews while the User types, or null until both amounts give one.
+    previews while the User types, or null until both amounts give one (and for an amount too
+    large to hold).
   - `POST /api/coins` `{ name, ticker, emoji, totalSupply, startingLiquidity }`: create a Coin as the
     current User. 201 with its ticker, or a ValidationProblem with every broken rule under its field:
     400 when a field is blank or not a number, otherwise 422.
