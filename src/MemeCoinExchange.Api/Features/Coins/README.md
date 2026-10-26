@@ -43,5 +43,6 @@ Price history and Holdings stay, and its Price chart stops where it was delisted
   `OrderHistory`, and posts its Orders.
 - **Depends on:** `Orders` for a Coin's Recent Orders (`OrderHistoryService`, `OrderHistoryView`)
   and for the Reserves Orders recorded (`RecordedReserveService`), which are what a Price history
-  is made of; `Portfolio` for the Creator's Rand and Holdings; `Users` for the current User and
+  is made of; `Portfolio` for the Creator's Rand and Holdings, and the current User's Rand and Holding on the
+  Create Coin form and the Coin page; `Users` for the current User and
   each Coin's Creator.

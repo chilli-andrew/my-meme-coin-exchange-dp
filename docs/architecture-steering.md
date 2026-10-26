@@ -13,13 +13,15 @@ Reserve, not a pool; a Holding, not a balance.
 | `Features/X/XEndpoints.cs`              | The feature's route group under `/api`: bind and validate the request, get the current User, call one service, map the result to `TypedResults` | The `DbContext`, queries, business rules               |
 | `Features/X/*Service.cs`                | Queries, transactions, rules that need data. Takes the `ExchangeDbContext`                                      | `TypedResults`, status codes, ProblemDetails           |
 | `Features/X/<Concept>.cs`               | Pure domain logic (such as `FillOrder`), unit-testable with no framework                                        | Reading anything: the database, HTTP, the clock        |
-| `Features/X/*View.cs`                   | The `internal` request and response records: display-ready view models, money already formatted                 | Rules, money units                                     |
+| `Features/X/*View.cs`, `*Views.cs`      | The request and response records: display-ready view models, money already formatted, `internal` unless another feature's response embeds one | Rules, money units                                     |
 | `Features/X/*Configuration.cs`          | The EF mapping of each table the feature owns, with explicit snake_case table and column names                  | Another feature's tables                               |
-| `public` types in `Features/X`          | The feature's public façade: the services and types other features and the seed may use                          | Endpoints, view models, mappings: those are `internal` |
+| `public` types in `Features/X`          | The feature's public façade: the services and types other features and the seed may use                          | Endpoints and mappings: those are `internal`           |
 | `Core/`                                 | Money, time, database plumbing, results, anything every feature uses alike                                     | Queries, business rules, references to `Features/`     |
 | `web/`                                  | The React SPA: routes whose `clientLoader` or `clientAction` calls one endpoint, and the UI                     | Business rules, money arithmetic, hand-written API types |
 
 - A type lives with the feature that owns its concept, however many features use it.
+- `Seed/` holds the seed's story and the `db-reset` verb, and replays the story through the
+  features' façades. `Migrations/` holds the one EF migration.
 - `Core` is only for what every feature uses identically and no feature owns.
 - No `Utils`, `Helpers`, `Common` or `Extensions` types or namespaces. Name the concept instead: a
   static class of extension methods is named for what it adds, as `UsersEndpoints` maps the Users
@@ -78,6 +80,7 @@ config enforce the boundary rules, and each failure says what to do instead.
 - Write for a human reader: short methods, domain names, and comments that say _why_, not what.
 - Move code and change behaviour in separate commits.
 - Test pure logic directly, and endpoints over HTTP through `TestExchange`, each test on a fresh
-  database. Assert with xUnit's built-in `Assert`.
+  database. The seed's tests are the one exception: they share one seeded database, the
+  `SeededExchange` class fixture, and only read it. Assert with xUnit's built-in `Assert`.
 - Before merging, run `npm run verify` and `npm run build` (CI skips the web app's production
   build), and wait for green CI.

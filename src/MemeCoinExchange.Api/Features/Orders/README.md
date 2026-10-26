@@ -24,8 +24,9 @@ Quotes, and the Order history.
   Order gives and gets, and the Reserve it records, with its `RecordedPrice`); `OrderSide`;
   `OrderHistoryService` (`ReadForCoinAsync`, a Coin's latest 20 Orders naming each User, which the
   Coin page shows as Recent Orders; `ReadForUserAsync`, all of a User's naming each Coin), returning
-  an `OrderHistory` of `OrderHistoryEntry`s whose identity is `PlacedBy` or `PlacedIn`; and
-  `OrderHistoryView`, the display-ready history, public because the Coin page embeds it. Each row's
+  an `OrderHistory` (its `OrderHistoryScope`, Coin or User) of `OrderHistoryEntry`s whose identity
+  is `PlacedBy` or `PlacedIn`; and `OrderHistoryView` with its `OrderHistoryRowView`s, the
+  display-ready history, public because the Coin page embeds it. Each row's
   Price is the one the Order recorded, never recomputed. `RecordedReserveService.ListAsync` (the
   Reserve each Order on some Coins recorded, oldest first, as `RecordedReserve`), which Coins folds
   into Price history.
