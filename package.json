@@ -1,0 +1,20 @@
+{
+  "name": "meme-coin-exchange-dp-dotnet",
+  "private": true,
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "dotnet run --project src/MemeCoinExchange.Api",
+    "build": "dotnet build && npm run build --workspace web",
+    "test": "dotnet test && npm test --workspace web",
+    "lint": "dotnet format --verify-no-changes && npm run lint --workspace web",
+    "format": "dotnet format",
+    "typecheck": "dotnet build && npm run typecheck --workspace web",
+    "db:reset": "dotnet run --project src/MemeCoinExchange.Api --no-launch-profile -- db-reset",
+    "verify": "dotnet build -warnaserror --no-incremental && dotnet test --no-build && dotnet format --verify-no-changes && npm run typecheck --workspace web && npm run lint --workspace web && npm test --workspace web"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

@@ -3,4 +3,17 @@
 A simulated meme coin exchange. No real crypto is involved; all value is pretend.
 
 The C# version of the course's student repo: an ASP.NET Core API with a React web app.
-Getting-started instructions arrive with the app.
+
+## Getting started
+
+You need the .NET 10 SDK and Node.js 22.22 or newer.
+
+```bash
+npm install
+npm run db:reset   # delete the database, migrate and seed
+npm run dev        # the same as `dotnet run` in src/MemeCoinExchange.Api
+```
+
+`npm run dev` starts the API on http://localhost:5180 and the web app on http://localhost:5173, and
+opens the browser. `npm run verify` builds, tests, checks formatting, and typechecks, lints and tests the
+web app, stopping at the first failure.
