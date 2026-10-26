@@ -78,6 +78,11 @@ internal sealed class AdminService(ExchangeDbContext db, UserService users, Hold
             errors.AddBrokenRule(HoldingEditor.AmountField, ZeroOrMore);
             return new Rejection(errors);
         }
+        if (rand >= Rand.MaxValue)
+        {
+            errors.AddBrokenRule(HoldingEditor.AmountField, Smaller);
+            return new Rejection(errors);
+        }
         await holdings.SetRandAsync(user.Id, rand, cancellationToken);
         return new PickedHolding(user, null, rand.ToInput());
     }
@@ -99,11 +104,19 @@ internal sealed class AdminService(ExchangeDbContext db, UserService users, Hold
             errors.AddBrokenRule(HoldingEditor.AmountField, ZeroOrMore);
             return new Rejection(errors);
         }
+        if (coins >= CoinAmount.MaxValue)
+        {
+            errors.AddBrokenRule(HoldingEditor.AmountField, Smaller);
+            return new Rejection(errors);
+        }
         await holdings.SetCoinsAsync(user.Id, coin.Id, coins, cancellationToken);
         return new PickedHolding(user, coin, coins.ToInput());
     }
 
     private const string ZeroOrMore = "Enter zero or more";
+
+    // Past what a Holding can hold. The TypeScript app has no message for this: its database write fails instead.
+    private const string Smaller = "Enter a smaller amount";
 
     // Admin reads the coins table itself, as other features may: it is the one screen that lists delisted Coins too.
     private async Task<IReadOnlyList<Coin>> EveryCoinAsync(CancellationToken cancellationToken) =>

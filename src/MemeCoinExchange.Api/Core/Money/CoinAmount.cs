@@ -18,6 +18,12 @@ public readonly record struct CoinAmount : IComparable<CoinAmount>
 
     public static CoinAmount Zero => default;
 
+    /// <summary>
+    /// The most a CoinAmount can be. <see cref="TryParse"/> reads any larger typed amount as this, so a rule that the
+    /// amount must be below it catches every amount too large to hold.
+    /// </summary>
+    public static CoinAmount MaxValue => new(long.MaxValue);
+
     public long Millionths { get; }
 
     /// <summary>The only way a number of millionths of a Coin becomes a CoinAmount.</summary>
@@ -59,7 +65,8 @@ public readonly record struct CoinAmount : IComparable<CoinAmount>
 
     /// <summary>
     /// Reads a number of Coins typed by a User, e.g. <c>12.5</c>. On failure <paramref name="error"/> says what to
-    /// fix. Zero and negative amounts parse: each caller rejects them with its own message.
+    /// fix. Zero and negative amounts parse: each caller rejects them with its own message. So does an
+    /// amount too large to hold, which reads as <see cref="MaxValue"/>, or as the most negative amount when negative.
     /// </summary>
     public static bool TryParse(string input, out CoinAmount coins, [NotNullWhen(false)] out string? error)
     {

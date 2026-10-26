@@ -119,11 +119,15 @@ public sealed class CreateCoinEndpointsTests
     [InlineData("totalSupply", "99", "Use from 100 to 1,000,000,000 Coins", 422)]
     [InlineData("totalSupply", "1000000001", "Use from 100 to 1,000,000,000 Coins", 422)]
     [InlineData("totalSupply", "-1000", "Use from 100 to 1,000,000,000 Coins", 422)]
+    [InlineData("totalSupply", "10000000000000", "Use from 100 to 1,000,000,000 Coins", 422)]
+    [InlineData("totalSupply", "-10000000000000", "Use from 100 to 1,000,000,000 Coins", 422)]
     [InlineData("totalSupply", "1000.5", "Use a whole number of Coins", 422)]
     [InlineData("startingLiquidity", "R2000", "Enter a number", 400)]
     [InlineData("startingLiquidity", "2000.001", "Use no more than 2 decimal places", 400)]
     [InlineData("startingLiquidity", "99.99", "Use at least R100.00", 422)]
     [InlineData("startingLiquidity", "10000.01", "You only have R10,000.00", 422)]
+    [InlineData("startingLiquidity", "100000000000000000000", "You only have R10,000.00", 422)]
+    [InlineData("startingLiquidity", "-100000000000000000000", "Use at least R100.00", 422)]
     public async Task Rejects_a_broken_rule_under_its_field_and_changes_nothing(
         string field,
         string value,

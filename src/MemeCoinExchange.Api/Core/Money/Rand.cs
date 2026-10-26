@@ -12,6 +12,12 @@ public readonly record struct Rand : IComparable<Rand>
 
     public static Rand Zero => default;
 
+    /// <summary>
+    /// The most a Rand can be. <see cref="TryParse"/> reads any larger typed amount as this, so a rule that the
+    /// amount must be below it catches every amount too large to hold.
+    /// </summary>
+    public static Rand MaxValue => new(long.MaxValue);
+
     public long Cents { get; }
 
     /// <summary>The only way a number of cents becomes Rand.</summary>
@@ -45,7 +51,8 @@ public readonly record struct Rand : IComparable<Rand>
 
     /// <summary>
     /// Reads Rand typed by a User, e.g. <c>1234.5</c>. On failure <paramref name="error"/> says what to fix. Zero and
-    /// negative amounts parse: each caller rejects them with its own message.
+    /// negative amounts parse: each caller rejects them with its own message. So does an amount too large to hold,
+    /// which reads as <see cref="MaxValue"/>, or as the most negative amount when negative.
     /// </summary>
     public static bool TryParse(string input, out Rand rand, [NotNullWhen(false)] out string? error)
     {

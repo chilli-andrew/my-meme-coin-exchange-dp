@@ -14,13 +14,16 @@ public static class StartingReserve
     /// <summary>
     /// The Price a Coin would start at, as the Create Coin form previews it while the User types: null until both
     /// amounts read as numbers and leave the Reserve some Rand and some Coins. The range rules are left to
-    /// creating the Coin, so 99 Coins still preview.
+    /// creating the Coin, so 99 Coins still preview. An amount too large to hold reads as the most it can be, which
+    /// would preview the wrong Price, so it shows none.
     /// </summary>
     public static Price? PreviewPrice(string totalSupply, string startingLiquidity)
     {
         if (!CoinAmount.TryParse(totalSupply, out var supply, out _)
             || !Rand.TryParse(startingLiquidity, out var liquidity, out _)
-            || liquidity <= Rand.Zero)
+            || liquidity <= Rand.Zero
+            || supply >= CoinAmount.MaxValue
+            || liquidity >= Rand.MaxValue)
         {
             return null;
         }

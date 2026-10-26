@@ -44,7 +44,10 @@ internal static partial class AmountText
 
     /// <summary>
     /// Reads an amount typed by a User, e.g. <c>1234.5</c>, as a whole number of its smallest unit. Negative
-    /// amounts and zero parse: each caller rejects them with its own message.
+    /// amounts and zero parse: each caller rejects them with its own message. An amount with more digits than a
+    /// <c>long</c> holds still parses, as <see cref="long.MaxValue"/> (or <see cref="long.MinValue"/> when
+    /// negative): far past any amount the exchange allows, so each caller's range rule rejects it with the same
+    /// message as any other amount out of range.
     /// </summary>
     public static bool TryParse(string input, int decimals, out long value, out string? error)
     {
@@ -62,14 +65,15 @@ internal static partial class AmountText
             error = $"Use no more than {decimals} decimal places";
             return false;
         }
-        if (!long.TryParse(whole + fraction.PadRight(decimals, '0'), CultureInfo.InvariantCulture, out var magnitude))
+        var negative = match.Groups["sign"].Value == "-";
+        if (long.TryParse(whole + fraction.PadRight(decimals, '0'), CultureInfo.InvariantCulture, out var magnitude))
         {
-            // Too many digits to hold at all. Far past any amount the exchange allows, so callers reject it as
-            // out of range anyway; reading it as text keeps the message the same.
-            error = "Enter a number";
-            return false;
+            value = negative ? -magnitude : magnitude;
         }
-        value = match.Groups["sign"].Value == "-" ? -magnitude : magnitude;
+        else
+        {
+            value = negative ? long.MinValue : long.MaxValue;
+        }
         error = null;
         return true;
     }

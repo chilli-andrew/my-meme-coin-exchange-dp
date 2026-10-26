@@ -104,6 +104,22 @@ public sealed class MoneyTests
     }
 
     [Theory]
+    [InlineData("92233720368547758.08")]
+    [InlineData("100000000000000000000000")]
+    public void Typed_rand_too_large_to_hold_parses_as_the_most_rand_can_be(string input)
+    {
+        Assert.True(Rand.TryParse(input, out var rand, out var error), error);
+        Assert.Equal(Rand.MaxValue, rand);
+    }
+
+    [Fact]
+    public void Typed_rand_too_negative_to_hold_parses_below_zero()
+    {
+        Assert.True(Rand.TryParse("-100000000000000000000000", out var rand, out var error), error);
+        Assert.True(rand < Rand.Zero);
+    }
+
+    [Theory]
     [InlineData("", "Enter a number")]
     [InlineData("abc", "Enter a number")]
     [InlineData("-", "Enter a number")]
@@ -126,6 +142,15 @@ public sealed class MoneyTests
     {
         Assert.True(CoinAmount.TryParse(input, out var coins, out var error), error);
         Assert.Equal(CoinAmount.FromMillionths(millionths), coins);
+    }
+
+    [Theory]
+    [InlineData("9223372036854.775808")]
+    [InlineData("10000000000000")]
+    public void Typed_coins_too_many_to_hold_parse_as_the_most_coins_can_be(string input)
+    {
+        Assert.True(CoinAmount.TryParse(input, out var coins, out var error), error);
+        Assert.Equal(CoinAmount.MaxValue, coins);
     }
 
     [Theory]

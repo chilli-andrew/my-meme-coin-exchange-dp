@@ -98,6 +98,25 @@ public sealed class HoldingEditorEndpointsTests
             "Enter zero or more");
     }
 
+    [Theory]
+    [InlineData("rand", "-100000000000000000000", "Enter zero or more")]
+    [InlineData("BRAAI", "-10000000000000", "Enter zero or more")]
+    [InlineData("rand", "100000000000000000000", "Enter a smaller amount")]
+    [InlineData("BRAAI", "10000000000000", "Enter a smaller amount")]
+    public async Task Refuses_an_amount_too_large_to_hold_and_keeps_the_holding(
+        string holding,
+        string amount,
+        string message)
+    {
+        await using var braai = await BraaiExchange.StartAsync();
+
+        await AssertRefusedAsync(
+            braai,
+            new { user = "chloe", holding, amount },
+            HttpStatusCode.UnprocessableEntity,
+            message);
+    }
+
     [Fact]
     public async Task Refuses_rand_past_the_cent()
     {

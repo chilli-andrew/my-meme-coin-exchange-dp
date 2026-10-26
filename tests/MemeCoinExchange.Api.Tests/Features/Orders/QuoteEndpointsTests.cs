@@ -92,6 +92,7 @@ public sealed class QuoteEndpointsTests
     [InlineData("1.005", 400, "Use no more than 2 decimal places")]
     [InlineData("0", 422, "Enter an amount above R0.00")]
     [InlineData("10000.01", 422, "You only have R10,000.00")]
+    [InlineData("100000000000000000000", 422, "You only have R10,000.00")]
     public async Task A_quote_carries_the_rejection_the_order_would_get(string amount, int status, string message)
     {
         await using var braai = await StartAsync();

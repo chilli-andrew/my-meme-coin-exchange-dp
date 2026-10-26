@@ -59,6 +59,8 @@ public sealed class ConstantProductTests
     [InlineData("0", 422, "Enter an amount above R0.00")]
     [InlineData("-50", 422, "Enter an amount above R0.00")]
     [InlineData("10000.01", 422, "You only have R10,000.00")]
+    [InlineData("100000000000000000000", 422, "You only have R10,000.00")]
+    [InlineData("-100000000000000000000", 422, "Enter an amount above R0.00")]
     public void A_buy_rejects_an_amount_the_user_can_fix(string amount, int status, string message) =>
         Assert.Equal((status, message), Rejected(Buy(amount)));
 
@@ -82,6 +84,8 @@ public sealed class ConstantProductTests
     [InlineData("0", 422, "Enter an amount above 0 Coins")]
     [InlineData("-50", 422, "Enter an amount above 0 Coins")]
     [InlineData("200.000001", 422, "You only have 200 BRAAI")]
+    [InlineData("10000000000000", 422, "You only have 200 BRAAI")]
+    [InlineData("-10000000000000", 422, "Enter an amount above 0 Coins")]
     [InlineData("0.000001", 422, "Too small to get any Rand")]
     public void A_sell_rejects_an_amount_the_user_can_fix(string amount, int status, string message) =>
         Assert.Equal((status, message), Rejected(Sell(amount)));

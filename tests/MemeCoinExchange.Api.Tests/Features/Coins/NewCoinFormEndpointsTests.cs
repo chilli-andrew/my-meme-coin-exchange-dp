@@ -69,6 +69,8 @@ public sealed class NewCoinFormEndpointsTests
     [InlineData("1000", "-5")]
     [InlineData("0", "2000")]
     [InlineData("0.000001", "2000")]
+    [InlineData("10000000000000", "2000")]
+    [InlineData("1000", "100000000000000000000")]
     public async Task There_is_no_preview_until_both_amounts_give_a_price(string totalSupply, string startingLiquidity)
     {
         await using var exchange = await TestExchange.StartAsync();
