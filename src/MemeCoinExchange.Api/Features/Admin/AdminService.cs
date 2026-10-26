@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Core.Money;
 using MemeCoinExchange.Core.Results;
@@ -67,21 +68,9 @@ internal sealed class AdminService(ExchangeDbContext db, UserService users, Hold
 
     private async Task<Result<PickedHolding>> SetRandAsync(User user, string amount, CancellationToken cancellationToken)
     {
-        var errors = new FieldErrors();
-        if (!Rand.TryParse(amount, out var rand, out var error))
+        if (!ReadAmount<Rand>(amount, Rand.TryParse, Rand.Zero, Rand.MaxValue).TryGetValue(out var rand, out var failure))
         {
-            errors.AddMalformed(HoldingEditor.AmountField, error);
-            return new Rejection(errors);
-        }
-        if (rand < Rand.Zero)
-        {
-            errors.AddBrokenRule(HoldingEditor.AmountField, ZeroOrMore);
-            return new Rejection(errors);
-        }
-        if (rand >= Rand.MaxValue)
-        {
-            errors.AddBrokenRule(HoldingEditor.AmountField, Smaller);
-            return new Rejection(errors);
+            return failure;
         }
         await holdings.SetRandAsync(user.Id, rand, cancellationToken);
         return new PickedHolding(user, null, rand.ToInput());
@@ -93,24 +82,38 @@ internal sealed class AdminService(ExchangeDbContext db, UserService users, Hold
         string amount,
         CancellationToken cancellationToken)
     {
-        var errors = new FieldErrors();
-        if (!CoinAmount.TryParse(amount, out var coins, out var error))
+        var read = ReadAmount<CoinAmount>(amount, CoinAmount.TryParse, CoinAmount.Zero, CoinAmount.MaxValue);
+        if (!read.TryGetValue(out var coins, out var failure))
         {
-            errors.AddMalformed(HoldingEditor.AmountField, error);
-            return new Rejection(errors);
-        }
-        if (coins < CoinAmount.Zero)
-        {
-            errors.AddBrokenRule(HoldingEditor.AmountField, ZeroOrMore);
-            return new Rejection(errors);
-        }
-        if (coins >= CoinAmount.MaxValue)
-        {
-            errors.AddBrokenRule(HoldingEditor.AmountField, Smaller);
-            return new Rejection(errors);
+            return failure;
         }
         await holdings.SetCoinsAsync(user.Id, coin.Id, coins, cancellationToken);
         return new PickedHolding(user, coin, coins.ToInput());
+    }
+
+    private delegate bool AmountParser<T>(string input, out T amount, [NotNullWhen(false)] out string? error);
+
+    /// <summary>
+    /// The amount typed for a Holding, read with its unit's <paramref name="parse"/>: zero or more, and below
+    /// <paramref name="max"/>, the most a Holding can hold.
+    /// </summary>
+    private static Result<T> ReadAmount<T>(string typed, AmountParser<T> parse, T zero, T max)
+        where T : IComparable<T>
+    {
+        var errors = new FieldErrors();
+        if (!parse(typed, out var amount, out var error))
+        {
+            errors.AddMalformed(HoldingEditor.AmountField, error);
+        }
+        else if (amount.CompareTo(zero) < 0)
+        {
+            errors.AddBrokenRule(HoldingEditor.AmountField, ZeroOrMore);
+        }
+        else if (amount.CompareTo(max) >= 0)
+        {
+            errors.AddBrokenRule(HoldingEditor.AmountField, Smaller);
+        }
+        return errors.IsEmpty ? amount : new Rejection(errors);
     }
 
     private const string ZeroOrMore = "Enter zero or more";
