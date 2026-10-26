@@ -178,6 +178,28 @@ public sealed class MoneyTests
         Assert.Equal(Percent.FromHundredths(hundredths), Percent.Of(Rand.FromCents(part), Rand.FromCents(whole)));
 
     [Theory]
+    [InlineData(1_000_000, 200_000, 1_000_000_000, 200)] // 1 of 1,000 Coins worth R2,000: R2.00
+    [InlineData(38_095_238, 210_000, 761_904_762, 10_499)] // R104.9999..., rounded down to R104.99
+    [InlineData(1, 1, 3, 0)] // a third of a cent rounds down to nothing
+    [InlineData(2, 1, 3, 0)] // so does two thirds
+    [InlineData(800_000_000_000_000, 9_000_000_000_000, 800_000_000_000_000, 9_000_000_000_000)] // past a long's product
+    public void Rand_scaled_by_a_share_of_coins_rounds_down_to_the_cent(
+        long partMillionths, long cents, long wholeMillionths, long scaledCents) =>
+        Assert.Equal(
+            Rand.FromCents(scaledCents),
+            Rand.FromCents(cents).ScaledBy(CoinAmount.FromMillionths(partMillionths), CoinAmount.FromMillionths(wholeMillionths)));
+
+    [Theory]
+    [InlineData(1_000_000_000, 8_000, 800_000_000)]
+    [InlineData(1, 8_000, 0)] // 0.8 of a millionth rounds down to nothing
+    [InlineData(7, 8_000, 5)] // 5.6 millionths rounds down to 5
+    [InlineData(1_000_000_000_000_000, 8_000, 800_000_000_000_000)] // a billion Coins, past a long's product
+    public void A_portion_of_coins_rounds_down_to_the_millionth(long millionths, long hundredths, long portion) =>
+        Assert.Equal(
+            CoinAmount.FromMillionths(portion),
+            CoinAmount.FromMillionths(millionths).Portion(Percent.FromHundredths(hundredths)));
+
+    [Theory]
     [InlineData(588, "5.88%")]
     [InlineData(0, "0.00%")]
     [InlineData(10_000, "100.00%")]

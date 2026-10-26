@@ -5,11 +5,10 @@ namespace MemeCoinExchange.Features.Coins;
 /// <summary>How a new Coin's supply is split: 80% into its Reserve with the Starting liquidity, 20% to its Creator.</summary>
 public static class StartingReserve
 {
-    private const long ReserveSharePercent = 80;
+    private static readonly Percent ReserveShare = Percent.FromHundredths(8_000); // 80%
 
     /// <summary>The Coins a new Coin's Reserve starts with: 80% of the supply, rounded down to a millionth.</summary>
-    public static CoinAmount CoinsFor(CoinAmount totalSupply) =>
-        CoinAmount.FromMillionths((long)((Int128)totalSupply.Millionths * ReserveSharePercent / 100));
+    public static CoinAmount CoinsFor(CoinAmount totalSupply) => totalSupply.Portion(ReserveShare);
 
     /// <summary>
     /// The Price a Coin would start at, as the Create Coin form previews it while the User types: null until both

@@ -29,6 +29,15 @@ public readonly record struct Rand : IComparable<Rand>
 
     public static Rand operator -(Rand rand) => new(-rand.Cents);
 
+    /// <summary>
+    /// This Rand × <paramref name="part"/> ÷ <paramref name="whole"/>, rounded down to the cent: what
+    /// <paramref name="part"/> Coins are worth when <paramref name="whole"/> of them are worth this Rand. Worked out
+    /// in an <see cref="Int128"/>, so the product can't overflow, and not through a <see cref="Price"/>, which would
+    /// round to a Price first.
+    /// </summary>
+    public Rand ScaledBy(CoinAmount part, CoinAmount whole) =>
+        new((long)((Int128)part.Millionths * Cents / whole.Millionths));
+
     public static bool operator <(Rand left, Rand right) => left.Cents < right.Cents;
 
     public static bool operator >(Rand left, Rand right) => left.Cents > right.Cents;

@@ -18,11 +18,8 @@ internal sealed record ValuedHolding(Coin Coin, CoinAmount Amount, Rand Value)
 {
     /// <summary>
     /// <paramref name="amount"/> valued against <paramref name="reserve"/>: amount × Reserve Rand ÷ Reserve Coins,
-    /// rounded down to the cent. Not via <see cref="Price"/>, which would round to a Price first.
+    /// rounded down to the cent.
     /// </summary>
-    public static ValuedHolding At(Coin coin, CoinAmount amount, ReserveAmounts reserve)
-    {
-        var cents = (Int128)amount.Millionths * reserve.Rand.Cents / reserve.Coins.Millionths;
-        return new ValuedHolding(coin, amount, Rand.FromCents((long)cents));
-    }
+    public static ValuedHolding At(Coin coin, CoinAmount amount, ReserveAmounts reserve) =>
+        new(coin, amount, reserve.Rand.ScaledBy(amount, reserve.Coins));
 }

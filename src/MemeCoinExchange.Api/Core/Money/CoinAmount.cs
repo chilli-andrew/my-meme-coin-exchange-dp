@@ -35,6 +35,10 @@ public readonly record struct CoinAmount : IComparable<CoinAmount>
 
     public static CoinAmount operator -(CoinAmount coins) => new(-coins.Millionths);
 
+    /// <summary><paramref name="share"/> of these Coins, rounded down to a millionth of a Coin.</summary>
+    public CoinAmount Portion(Percent share) =>
+        new((long)((Int128)Millionths * share.Hundredths / Percent.HundredthsPerWhole));
+
     public static bool operator <(CoinAmount left, CoinAmount right) => left.Millionths < right.Millionths;
 
     public static bool operator >(CoinAmount left, CoinAmount right) => left.Millionths > right.Millionths;

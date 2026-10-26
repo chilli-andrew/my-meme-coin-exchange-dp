@@ -6,7 +6,7 @@ namespace MemeCoinExchange.Core.Money;
 /// </summary>
 public readonly record struct Percent : IComparable<Percent>
 {
-    private const long HundredthsPerWhole = 10_000;
+    internal const long HundredthsPerWhole = 10_000;
     private const long HundredthsPerPercent = 100;
 
     private Percent(long hundredths) => Hundredths = hundredths;
