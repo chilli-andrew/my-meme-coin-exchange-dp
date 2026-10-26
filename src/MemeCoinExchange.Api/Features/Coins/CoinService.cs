@@ -47,20 +47,31 @@ public sealed class CoinService(ExchangeDbContext db, HoldingService holdings)
         return created;
     }
 
-    /// <summary>The Coin with <paramref name="ticker"/>, delisted or not, with its Creator and Reserve.</summary>
-    public async Task<Result<CoinDetail>> GetDetailAsync(string ticker, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// The Coin with <paramref name="ticker"/>, delisted or not, with its Creator and Reserve, and what
+    /// <paramref name="viewer"/> holds to Buy or Sell it with.
+    /// </summary>
+    public async Task<Result<CoinDetail>> GetDetailAsync(
+        string ticker,
+        User viewer,
+        CancellationToken cancellationToken = default)
     {
-        var detail = await (
+        var found = await (
             from coin in db.Set<Coin>().AsNoTracking()
             join creator in db.Set<User>() on coin.CreatorId equals creator.Id
             join reserve in db.Set<Reserve>().AsNoTracking() on coin.Id equals reserve.CoinId
             where coin.Ticker == ticker
-            select new CoinDetail(coin, creator.Handle, reserve)).SingleOrDefaultAsync(cancellationToken);
-        if (detail is null)
+            select new { coin, creator.Handle, reserve }).SingleOrDefaultAsync(cancellationToken);
+        if (found is null)
         {
             return Missing.Coin;
         }
-        return detail;
+        return new CoinDetail(
+            found.coin,
+            found.Handle,
+            found.reserve,
+            await holdings.GetRandAsync(viewer.Id, cancellationToken),
+            await holdings.GetCoinsAsync(viewer.Id, found.coin.Id, cancellationToken));
     }
 
     private async Task CheckAgainstDatabaseAsync(

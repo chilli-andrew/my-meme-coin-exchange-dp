@@ -43,4 +43,9 @@ public sealed class Coin
 
     /// <summary>When an Admin delisted the Coin, or null while it is listed.</summary>
     public DateTimeOffset? DelistedAt { get; private set; }
+
+    public bool IsDelisted => DelistedAt is not null;
+
+    /// <summary>Why a delisted Coin can't be Bought or Sold, as the Quote, the Order and the Order form say it.</summary>
+    public string DelistedError => $"{Ticker} is delisted, so it can't be Bought or Sold";
 }

@@ -6,9 +6,9 @@ namespace MemeCoinExchange.Tests.Features.Coins;
 
 public sealed class CoinPageEndpointsTests
 {
-    private sealed record CoinPage(CoinHeader Coin, string Creator, string Price);
+    private sealed record CoinPage(CoinHeader Coin, string Creator, string Price, string Rand, string Holding);
 
-    private sealed record CoinHeader(string Emoji, string Name, string Ticker);
+    private sealed record CoinHeader(string Emoji, string Name, string Ticker, string? DelistedError);
 
     private sealed record Problem(int Status, string Title);
 
@@ -38,7 +38,31 @@ public sealed class CoinPageEndpointsTests
 
         var page = await braai.Exchange.CreateClient().GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
 
-        Assert.Equal(new CoinPage(new CoinHeader("🔥", "Braai Coin", "BRAAI"), "chloe", "R2.50"), page);
+        Assert.Equal(
+            new CoinPage(new CoinHeader("🔥", "Braai Coin", "BRAAI", null), "chloe", "R2.50", "R0.00", "0"),
+            page);
+    }
+
+    [Fact]
+    public async Task The_viewer_sees_the_price_after_their_buy_and_what_they_now_hold()
+    {
+        await using var braai = await BraaiExchange.StartAsync();
+        await braai.Exchange.BuyAsync(braai.Bob, "BRAAI", "100");
+
+        var page = await braai.Exchange.CreateClient("bob").GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
+
+        Assert.Equal(("R2.76", "R9,900.00", "38.095238"), (page!.Price, page.Rand, page.Holding));
+    }
+
+    [Fact]
+    public async Task A_delisted_coin_says_why_it_cannot_be_bought_or_sold()
+    {
+        await using var braai = await BraaiExchange.StartAsync();
+        await braai.Exchange.DelistAsync("BRAAI");
+
+        var page = await braai.Exchange.CreateClient().GetFromJsonAsync<CoinPage>("/api/coins/BRAAI", Cancellation);
+
+        Assert.Equal("BRAAI is delisted, so it can't be Bought or Sold", page!.Coin.DelistedError);
     }
 
     [Fact]

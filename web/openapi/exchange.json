@@ -231,6 +231,150 @@
           }
         }
       }
+    },
+    "/api/coins/{ticker}/quote": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "QuoteOrder",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FillView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/{ticker}/orders": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "PlaceOrder",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FillView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -239,7 +383,8 @@
         "required": [
           "emoji",
           "name",
-          "ticker"
+          "ticker",
+          "delistedError"
         ],
         "type": "object",
         "properties": {
@@ -251,15 +396,23 @@
           },
           "ticker": {
             "type": "string"
+          },
+          "delistedError": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "Who a Coin is, as the top of its page shows it."
+        "description": "Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;\nonce it is delisted it says why the Order form is closed."
       },
       "CoinPageView": {
         "required": [
           "coin",
           "creator",
-          "price"
+          "price",
+          "rand",
+          "holding"
         ],
         "type": "object",
         "properties": {
@@ -271,9 +424,15 @@
           },
           "price": {
             "type": "string"
+          },
+          "rand": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
           }
         },
-        "description": "The Coin page: its header, and its Price now."
+        "description": "The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form\nshows beside the amount."
       },
       "CreateCoinRequest": {
         "required": [
@@ -314,6 +473,26 @@
           }
         },
         "description": "The Coin just created, for the form to go to its page."
+      },
+      "FillView": {
+        "required": [
+          "rand",
+          "coins",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          },
+          "coins": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "A Quote, or the Order just placed: the Rand and Coins it gives and gets, and the Price it leaves behind."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -371,6 +550,22 @@
           }
         },
         "description": "What the Create Coin form shows before anything is typed: the Rand the current User has."
+      },
+      "PlaceOrderRequest": {
+        "required": [
+          "side",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "A Buy or a Sell as the Order form posts it: the side, and the amount as typed."
       },
       "ProblemDetails": {
         "type": "object",
@@ -459,6 +654,9 @@
     },
     {
       "name": "Coins"
+    },
+    {
+      "name": "Orders"
     }
   ]
 }
