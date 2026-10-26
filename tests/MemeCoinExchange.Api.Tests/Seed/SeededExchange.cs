@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace MemeCoinExchange.Tests.Seed;
 
 /// <summary>
-/// One seeded exchange, shared by every test in a class through <c>IClassFixture&lt;SeededExchange&gt;</c> (ADR 0002).
+/// One seeded exchange, seeded once and shared by every test in the <see cref="ReadsSeededExchange"/> collection
+/// (ADR 0002).
 /// </summary>
 /// <remarks>
 /// Each test normally gets a freshly migrated database of its own, and this bends that: seeding replays the whole
@@ -75,3 +76,10 @@ public sealed class SeededExchange : IAsyncLifetime
         }
     }
 }
+
+/// <summary>
+/// The tests that read the one <see cref="SeededExchange"/>. A test class joins with
+/// <c>[Collection&lt;ReadsSeededExchange&gt;]</c> and takes the <see cref="SeededExchange"/> in its constructor.
+/// </summary>
+[CollectionDefinition]
+public sealed class ReadsSeededExchange : ICollectionFixture<SeededExchange>;

@@ -2,7 +2,8 @@ using System.Net.Http.Json;
 
 namespace MemeCoinExchange.Tests.Seed;
 
-public sealed class SeedTests(SeededExchange seeded) : IClassFixture<SeededExchange>
+[Collection<ReadsSeededExchange>]
+public sealed class SeedTests(SeededExchange seeded)
 {
     private sealed record UserView(string Handle, bool IsAdmin);
 

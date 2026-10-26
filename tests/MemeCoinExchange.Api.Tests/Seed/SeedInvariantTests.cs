@@ -5,7 +5,8 @@ using MemeCoinExchange.Features.Orders;
 
 namespace MemeCoinExchange.Tests.Seed;
 
-public sealed class SeedInvariantTests(SeededExchange seeded) : IClassFixture<SeededExchange>
+[Collection<ReadsSeededExchange>]
+public sealed class SeedInvariantTests(SeededExchange seeded)
 {
     private static readonly Rand StartingRand = Rand.FromCents(10_000 * Rand.CentsPerRand);
     private static readonly Rand RandFloor = Rand.FromCents(1_000 * Rand.CentsPerRand);

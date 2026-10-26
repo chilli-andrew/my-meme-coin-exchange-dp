@@ -80,7 +80,7 @@ config enforce the boundary rules, and each failure says what to do instead.
 - Write for a human reader: short methods, domain names, and comments that say _why_, not what.
 - Move code and change behaviour in separate commits.
 - Test pure logic directly, and endpoints over HTTP through `TestExchange`, each test on a fresh
-  database. The seed's tests are the one exception: they share one seeded database, the
-  `SeededExchange` class fixture, and only read it. Assert with xUnit's built-in `Assert`.
+  database. The seed's tests are the one exception: they share one database, seeded once for
+  them all by the `SeededExchange` collection fixture, and only read it. Assert with xUnit's built-in `Assert`.
 - Before merging, run `npm run verify` and `npm run build` (CI skips the web app's production
   build), and wait for green CI.
