@@ -23,4 +23,25 @@ public static class SouthAfricanTime
             CultureInfo.InvariantCulture,
             $"{local.Day:00} {Months[local.Month - 1]} {local.Year}, {local.Hour:00}:{local.Minute:00}");
     }
+
+    /// <summary>The time of day alone, e.g. <c>10:05</c>, as a chart's time axis labels a short span.</summary>
+    public static string FormatTimeOfDay(DateTimeOffset instant)
+    {
+        var local = instant.ToOffset(Offset);
+        return string.Create(CultureInfo.InvariantCulture, $"{local.Hour:00}:{local.Minute:00}");
+    }
+
+    /// <summary>The day and month alone, e.g. <c>05 Mar</c>, as a chart's time axis labels a long span.</summary>
+    public static string FormatDay(DateTimeOffset instant)
+    {
+        var local = instant.ToOffset(Offset);
+        return string.Create(CultureInfo.InvariantCulture, $"{local.Day:00} {Months[local.Month - 1]}");
+    }
+
+    /// <summary>The midnight in South Africa that begins the day <paramref name="instant"/> falls on.</summary>
+    public static DateTimeOffset StartOfDay(DateTimeOffset instant)
+    {
+        var local = instant.ToOffset(Offset);
+        return new DateTimeOffset(local.Date, Offset);
+    }
 }

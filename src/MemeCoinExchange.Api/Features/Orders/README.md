@@ -19,7 +19,9 @@ and Quotes.
     before the amount is judged.
 - **Public façade:** `OrderService` (`QuoteOrderAsync`; `PlaceOrderAsync`, which takes the instant
   the Order is placed at); `ConstantProduct.FillOrder`, the pure maths both use; `Fill` (what an
-  Order gives and gets, and the Reserve it records, with its `RecordedPrice`); `OrderSide`.
+  Order gives and gets, and the Reserve it records, with its `RecordedPrice`); `OrderSide`;
+  `RecordedReserveService.ListAsync` (the Reserve each Order on some Coins recorded, oldest first,
+  as `RecordedReserve`), which Coins folds into Price history.
 - **Web app:** `web/app/features/orders`: the `quote` resource route the Order form's fetcher loads,
   and the `OrderPanel` (Buy and Sell tabs over one `OrderForm` each) that the Coin page renders and
   posts to.

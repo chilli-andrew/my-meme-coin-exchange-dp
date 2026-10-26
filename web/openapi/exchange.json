@@ -206,6 +206,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -514,6 +521,23 @@
         },
         "description": "The Admin page: the moderation table's Coins, and the Holding editor."
       },
+      "AxisTickView": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A tick on one of the chart's axes: where it sits, and how it reads."
+      },
       "CoinHeaderView": {
         "required": [
           "emoji",
@@ -547,7 +571,8 @@
           "creator",
           "price",
           "rand",
-          "holding"
+          "holding",
+          "chart"
         ],
         "type": "object",
         "properties": {
@@ -565,9 +590,12 @@
           },
           "holding": {
             "type": "string"
+          },
+          "chart": {
+            "$ref": "#/components/schemas/PriceChartView"
           }
         },
-        "description": "The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form\nshows beside the amount."
+        "description": "The Coin page: its header, its Price now, the viewer's Rand and Holding of the Coin, which the Order form shows\nbeside the amount, and its Price chart."
       },
       "CreateCoinRequest": {
         "required": [
@@ -780,6 +808,84 @@
         },
         "description": "A Buy or a Sell as the Order form posts it: the side, and the amount as typed."
       },
+      "PriceChartView": {
+        "required": [
+          "range",
+          "ranges",
+          "hasOrders",
+          "points",
+          "timeTicks",
+          "priceTicks",
+          "delistedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RangeOptionView"
+            }
+          },
+          "hasOrders": {
+            "type": "boolean"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricePointView"
+            }
+          },
+          "timeTicks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AxisTickView"
+            }
+          },
+          "priceTicks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AxisTickView"
+            }
+          },
+          "delistedAt": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "The Coin page's Price chart, ready to plot: the Range picker, each step's position and how its tooltip reads,\nthe ticks on both axes, and where the Delisted marker goes, if anywhere. `Range` is the Range shown, as\n`?range=` names it. `DelistedAt` is null for a listed Coin and for one delisted before the Range began,\nwhose marker would fall off the axis."
+      },
+      "PricePointView": {
+        "required": [
+          "at",
+          "rand",
+          "time",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rand": {
+            "type": "number",
+            "format": "double"
+          },
+          "time": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "One step of the line: when (epoch milliseconds) and the Price as a number of Rand, to plot, and the time and\nthe Price as the tooltip reads them."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -815,6 +921,22 @@
             ]
           }
         }
+      },
+      "RangeOptionView": {
+        "required": [
+          "range",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A Range on the Range picker: what `?range=` it links to, and how it reads."
       },
       "SavedHoldingView": {
         "required": [

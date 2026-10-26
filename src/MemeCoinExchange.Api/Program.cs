@@ -25,6 +25,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<HoldingService>();
 builder.Services.AddScoped<CoinService>();
+builder.Services.AddScoped<PriceSeriesService>();
+builder.Services.AddScoped<RecordedReserveService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<ExchangeSeeder>();
