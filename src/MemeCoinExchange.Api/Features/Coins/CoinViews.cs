@@ -64,7 +64,7 @@ internal sealed record CoinHeaderView(
             coin.Emoji,
             coin.Name,
             coin.Ticker,
-            coin.DelistedAt is { } delistedAt ? SouthAfricanTime.Format(delistedAt) : null,
+            coin.IsDelisted ? SouthAfricanTime.Format(coin.DelistedAt.Value) : null,
             coin.IsDelisted ? coin.DelistedError : null);
 }
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MemeCoinExchange.Core.Money;
 
 namespace MemeCoinExchange.Features.Coins;
@@ -44,6 +45,7 @@ public sealed class Coin
     /// <summary>When an Admin delisted the Coin, or null while it is listed.</summary>
     public DateTimeOffset? DelistedAt { get; private set; }
 
+    [MemberNotNullWhen(true, nameof(DelistedAt))]
     public bool IsDelisted => DelistedAt is not null;
 
     /// <summary>Takes the Coin off the Exchange at <paramref name="at"/>. Delisting it again restamps when.</summary>

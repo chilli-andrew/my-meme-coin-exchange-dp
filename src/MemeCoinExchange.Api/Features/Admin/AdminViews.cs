@@ -17,8 +17,8 @@ internal sealed record ModeratedCoinView(string Emoji, string Name, string Ticke
         coin.Emoji,
         coin.Name,
         coin.Ticker,
-        coin.DelistedAt is { } delistedAt ? $"Delisted {SouthAfricanTime.Format(delistedAt)}" : "Listed",
-        coin.DelistedAt is not null);
+        coin.IsDelisted ? $"Delisted {SouthAfricanTime.Format(coin.DelistedAt.Value)}" : "Listed",
+        coin.IsDelisted);
 }
 
 /// <summary>

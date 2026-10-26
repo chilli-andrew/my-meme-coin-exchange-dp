@@ -115,6 +115,7 @@ public sealed class CoinService(
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
+        // DelistedAt, not IsDelisted: EF can only translate a mapped column.
         var listed = await WithCreatorAndReserve(coin => coin.DelistedAt == null).ToListAsync(cancellationToken);
         var history = await priceSeries.GetByCoinAsync(
             [.. listed.Select(found => found.Coin.Id)], CoinColumn.ChangeRange, now, cancellationToken);
