@@ -17,3 +17,9 @@ npm run dev        # the same as `dotnet run` in src/MemeCoinExchange.Api
 `npm run dev` starts the API on http://localhost:5180 and the web app on http://localhost:5173, and
 opens the browser. `npm run verify` builds, tests, checks formatting, and typechecks, lints and tests the
 web app, stopping at the first failure.
+
+## Architecture
+
+`docs/architecture-steering.md` is the architecture contract: where code lives, the rules that
+keep features apart, and how to write code here. Read it before adding an endpoint, moving a type,
+or deciding where new code goes.
