@@ -44,18 +44,21 @@ Reserve, not a pool; a Holding, not a balance.
   clash with the `Features.Coins` namespace. An integer becomes a unit only through that unit's own
   factory (such as `Rand.FromCents`), so mixing units fails to compile. Endpoints format amounts into
   display strings with each unit's own `ToString`, so no unit reaches the web app.
-- **Expected failures are results:** services return a result value (success, or a failure with
-  errors per field) for anything a User can cause, and throw only for bugs. Endpoints map a failure
-  to ProblemDetails:
+- **Expected failures are results:** services return a `Core.Results` `Result<T>` (the value, or a
+  `Rejection` with `FieldErrors`, or `Missing`) for anything a User can cause, and throw only for
+  bugs. Endpoints map a failure to ProblemDetails with `failure.ToProblem()`:
   - malformed input (missing, not a number, too many decimal places) is a 400 `ValidationProblem`;
   - a rule the User broke (not enough Rand, a Delisted Coin) is a 422 `ValidationProblem`;
   - a missing Coin or User is a 404 ProblemDetails, "Coin not found" or "User not found".
 
   Field errors are keyed by the request's camelCase JSON field, so the web app shows each one under
-  its field. Anything thrown becomes a 500 ProblemDetails.
+  its field. A request with both kinds of error is a 400, and lists every message. Anything thrown becomes a 500 ProblemDetails.
 - **Transactions:** every multi-step write is one EF transaction, opened inside one service.
   Re-read what the write depends on inside it: placing an Order re-reads the Reserve and both
   Holdings, then passes them to the pure `FillOrder`.
+- **Time:** a service never reads the clock. It takes the instant it acts at (such as a Coin's
+  `createdAt`), so the seed can replay the story at the times it happened. An endpoint passes
+  `TimeProvider.GetUtcNow()` from the injected `TimeProvider`, which the tests stop at a fixed time.
 - **Routing:** each feature maps its endpoints in one `Map<Feature>Endpoints` method and names each
   one with `WithName`. The web app declares each feature's routes in its `routes.ts` with explicit
   ids, builds links with `href()`, and imports from `react-router`, never `react-router-dom`.

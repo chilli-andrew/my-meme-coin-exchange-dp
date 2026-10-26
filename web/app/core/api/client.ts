@@ -11,19 +11,59 @@ export const api = createClient<paths>();
 /** The API's request and response shapes, by their C# names. */
 export type Schemas = components["schemas"];
 
+/** A rejected form's messages, per field. The form shows each field's first. */
+export type FieldErrors = Partial<Record<string, string[]>>;
+
+type ApiCall<T> = Promise<{ data?: T; error?: unknown; response: Response }>;
+
 /**
  * The body of a successful API call. Anything else is thrown as a Response,
  * so the route's error boundary shows it (a 404 renders the not-found page).
  */
-export async function expectData<T>(
-  call: Promise<{ data?: T; response: Response }>,
-): Promise<T> {
+export async function expectData<T>(call: ApiCall<T>): Promise<T> {
   const { data, response } = await call;
   if (!response.ok || data === undefined) {
-    throw new Response(null, {
-      status: response.status,
-      statusText: response.statusText,
-    });
+    throw failed(response);
   }
   return data;
+}
+
+/**
+ * A form submission's outcome: the body on success, or the field errors the
+ * API rejected it with (a 400 or 422 ValidationProblem). Anything else is
+ * thrown, as `expectData` does.
+ */
+export async function submitted<T>(
+  call: ApiCall<T>,
+): Promise<{ ok: true; data: T } | { ok: false; errors: FieldErrors }> {
+  const { data, error, response } = await call;
+  if (response.ok && data !== undefined) {
+    return { ok: true, data };
+  }
+  if (
+    (response.status === 400 || response.status === 422) &&
+    isValidationProblem(error)
+  ) {
+    return { ok: false, errors: error.errors };
+  }
+  throw failed(response);
+}
+
+function isValidationProblem(
+  error: unknown,
+): error is { errors: Record<string, string[]> } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "errors" in error &&
+    typeof error.errors === "object" &&
+    error.errors !== null
+  );
+}
+
+function failed(response: Response): Response {
+  return new Response(null, {
+    status: response.status,
+    statusText: response.statusText,
+  });
 }

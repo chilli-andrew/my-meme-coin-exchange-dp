@@ -1,26 +1,41 @@
+using System.Globalization;
+using System.Text.Json;
 using MemeCoinExchange.Core.Database;
+using MemeCoinExchange.Core.Money;
+using MemeCoinExchange.Core.Results;
+using MemeCoinExchange.Features.Coins;
+using MemeCoinExchange.Features.Portfolio;
 using MemeCoinExchange.Features.Users;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace MemeCoinExchange.Tests;
 
 /// <summary>
-/// The whole app over HTTP, on a freshly migrated, empty database of its own. Start one per test:
-/// <c>await using var exchange = await TestExchange.StartAsync();</c>
+/// The whole app over HTTP, on a freshly migrated, empty database of its own, with its clock stopped at
+/// <see cref="Now"/>. Start one per test: <c>await using var exchange = await TestExchange.StartAsync();</c>
 /// </summary>
 public sealed class TestExchange : IAsyncDisposable
 {
+    /// <summary>The exchange's "now" in every test: 14:00 in Johannesburg on 14 March 2026.</summary>
+    public static readonly DateTimeOffset Now = new(2026, 3, 14, 12, 0, 0, TimeSpan.Zero);
+
     private readonly SqliteConnection _database;
     private readonly WebApplicationFactory<Program> _app;
 
-    private TestExchange(SqliteConnection database, WebApplicationFactory<Program> app)
+    private TestExchange(SqliteConnection database, WebApplicationFactory<Program> app, FakeTimeProvider clock)
     {
         _database = database;
         _app = app;
+        Clock = clock;
     }
+
+    /// <summary>The app's clock. Move it with <c>Clock.SetUtcNow</c> or <c>Clock.Advance</c>.</summary>
+    public FakeTimeProvider Clock { get; }
 
     public static async Task<TestExchange> StartAsync()
     {
@@ -29,10 +44,12 @@ public sealed class TestExchange : IAsyncDisposable
         var database = new SqliteConnection(connectionString);
         await database.OpenAsync(TestContext.Current.CancellationToken);
 
-        var app = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
-            host.UseSetting("ConnectionStrings:Exchange", connectionString));
+        var clock = new FakeTimeProvider(Now);
+        var app = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
+            .UseSetting("ConnectionStrings:Exchange", connectionString)
+            .ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock)));
 
-        var exchange = new TestExchange(database, app);
+        var exchange = new TestExchange(database, app, clock);
         await exchange.WithServiceAsync<ExchangeDbContext>(db =>
             db.Database.MigrateAsync(TestContext.Current.CancellationToken));
         return exchange;
@@ -52,9 +69,53 @@ public sealed class TestExchange : IAsyncDisposable
         return client;
     }
 
-    public Task<User> CreateUserAsync(string handle, bool isAdmin = false) =>
-        WithServiceAsync<UserService, User>(users =>
-            users.CreateAsync(handle, isAdmin, TestContext.Current.CancellationToken));
+    /// <summary>
+    /// Adds a User through the real services, holding <paramref name="rand"/> whole Rand when given. Without it
+    /// they have no Rand Holding at all, which reads as R0.00.
+    /// </summary>
+    public async Task<User> CreateUserAsync(string handle, bool isAdmin = false, long? rand = null)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var user = await WithServiceAsync<UserService, User>(users =>
+            users.CreateAsync(handle, isAdmin, cancellationToken));
+        if (rand is { } wholeRand)
+        {
+            await WithServiceAsync<HoldingService>(holdings =>
+                holdings.ChangeRandAsync(user.Id, Rand.FromCents(wholeRand * Rand.CentsPerRand), cancellationToken));
+        }
+        return user;
+    }
+
+    /// <summary>
+    /// Creates a Coin through the real Create Coin service at <paramref name="at"/> (default <see cref="Now"/>), so
+    /// the Creator must hold enough Rand. Amounts are whole Coins and whole Rand.
+    /// </summary>
+    public async Task<Coin> CreateCoinAsync(
+        User creator,
+        string name,
+        string ticker,
+        string emoji,
+        long supplyCoins,
+        long startingLiquidityRand,
+        DateTimeOffset? at = null)
+    {
+        var typed = new NewCoin(
+            name,
+            ticker,
+            emoji,
+            supplyCoins.ToString(CultureInfo.InvariantCulture),
+            startingLiquidityRand.ToString(CultureInfo.InvariantCulture));
+        var result = await WithServiceAsync<CoinService, Result<Coin>>(coins =>
+            coins.CreateAsync(typed, creator, at ?? Now, TestContext.Current.CancellationToken));
+        if (!result.TryGetValue(out var coin, out var failure))
+        {
+            var errors = failure is Rejection rejection
+                ? JsonSerializer.Serialize(rejection.Errors.ToDictionary())
+                : failure.ToString();
+            throw new InvalidOperationException($"Could not create {ticker}: {errors}");
+        }
+        return coin;
+    }
 
     /// <summary>Runs <paramref name="use"/> with one of the app's own services, in its own scope.</summary>
     public async Task<TResult> WithServiceAsync<TService, TResult>(Func<TService, Task<TResult>> use)

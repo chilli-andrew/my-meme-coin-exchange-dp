@@ -31,8 +31,8 @@ public sealed class SchemaRoundTripTests
             db.Add(coin);
             await db.SaveChangesAsync(cancellationToken);
             db.Add(new Reserve(coin.Id, LargestRand, LargestCoins));
-            db.Add(new Holding(creator.Id, null, LargestRand.Cents));
-            db.Add(new Holding(creator.Id, coin.Id, LargestCoins.Millionths));
+            db.Add(Holding.OfRand(creator.Id, LargestRand));
+            db.Add(Holding.OfCoin(creator.Id, coin.Id, LargestCoins));
             db.Add(new Order(
                 creator.Id, coin.Id, OrderSide.Sell, LargestRand, LargestCoins, LargestRand, LargestCoins, CreatedAt));
             await db.SaveChangesAsync(cancellationToken);
@@ -51,9 +51,9 @@ public sealed class SchemaRoundTripTests
             Assert.Equal((coinId, LargestRand, LargestCoins), (reserve.CoinId, reserve.Rand, reserve.Coins));
 
             var holdings = await db.Set<Holding>().OrderBy(h => h.Id).ToListAsync(cancellationToken);
-            Assert.Equal(
-                [(null, LargestRand.Cents), (coinId, LargestCoins.Millionths)],
-                holdings.Select(h => (h.CoinId, h.Amount)));
+            Assert.Equal(2, holdings.Count);
+            Assert.Equal((null, LargestRand), (holdings[0].CoinId, holdings[0].Rand));
+            Assert.Equal((coinId, LargestCoins), (holdings[1].CoinId, holdings[1].Coins));
 
             var order = await db.Set<Order>().SingleAsync(cancellationToken);
             Assert.Equal(OrderSide.Sell, order.Side);

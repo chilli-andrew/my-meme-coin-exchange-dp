@@ -1,0 +1,87 @@
+using MemeCoinExchange.Core.Database;
+using MemeCoinExchange.Core.Results;
+using MemeCoinExchange.Features.Portfolio;
+using MemeCoinExchange.Features.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace MemeCoinExchange.Features.Coins;
+
+/// <summary>Creates Coins and finds them, with their Reserves.</summary>
+public sealed class CoinService(ExchangeDbContext db, HoldingService holdings)
+{
+    /// <summary>
+    /// Checks <paramref name="typed"/> against every Create Coin rule and, if it passes, creates it in one
+    /// transaction at <paramref name="createdAt"/>: the Creator pays the Starting liquidity, the Reserve gets it with
+    /// 80% of the supply, and the Creator gets the other 20%. Each broken rule comes back under its field, the
+    /// rules that need only the typed values first.
+    /// </summary>
+    public async Task<Result<Coin>> CreateAsync(
+        NewCoin typed,
+        User creator,
+        DateTimeOffset createdAt,
+        CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        var errors = new FieldErrors();
+        var coin = NewCoinRules.Check(typed, errors);
+        await CheckAgainstDatabaseAsync(coin, creator, errors, cancellationToken);
+        if (!errors.IsEmpty
+            || coin is not { TotalSupply: { } totalSupply, StartingLiquidity: { } startingLiquidity })
+        {
+            return new Rejection(errors);
+        }
+
+        var created = new Coin(
+            coin.Name, coin.Ticker, coin.Emoji, totalSupply, startingLiquidity, creator.Id, createdAt);
+        db.Add(created);
+        await db.SaveChangesAsync(cancellationToken);
+
+        var reserveCoins = StartingReserve.CoinsFor(totalSupply);
+        db.Add(new Reserve(created.Id, startingLiquidity, reserveCoins));
+        await db.SaveChangesAsync(cancellationToken);
+        await holdings.ChangeRandAsync(creator.Id, -startingLiquidity, cancellationToken);
+        await holdings.ChangeCoinsAsync(creator.Id, created.Id, totalSupply - reserveCoins, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+        return created;
+    }
+
+    /// <summary>The Coin with <paramref name="ticker"/>, delisted or not, with its Creator and Reserve.</summary>
+    public async Task<Result<CoinDetail>> GetDetailAsync(string ticker, CancellationToken cancellationToken = default)
+    {
+        var detail = await (
+            from coin in db.Set<Coin>().AsNoTracking()
+            join creator in db.Set<User>() on coin.CreatorId equals creator.Id
+            join reserve in db.Set<Reserve>().AsNoTracking() on coin.Id equals reserve.CoinId
+            where coin.Ticker == ticker
+            select new CoinDetail(coin, creator.Handle, reserve)).SingleOrDefaultAsync(cancellationToken);
+        if (detail is null)
+        {
+            return Missing.Coin;
+        }
+        return detail;
+    }
+
+    private async Task CheckAgainstDatabaseAsync(
+        CheckedCoin coin,
+        User creator,
+        FieldErrors errors,
+        CancellationToken cancellationToken)
+    {
+        // Delisted Coins keep their tickers, so a ticker is never reused.
+        if (await db.Set<Coin>().AnyAsync(c => c.Ticker == coin.Ticker, cancellationToken))
+        {
+            errors.AddBrokenRule(NewCoinRules.TickerField, $"Another Coin already uses {coin.Ticker}");
+        }
+
+        if (coin.StartingLiquidity is { } startingLiquidity)
+        {
+            var creatorRand = await holdings.GetRandAsync(creator.Id, cancellationToken);
+            if (startingLiquidity > creatorRand)
+            {
+                errors.AddBrokenRule(NewCoinRules.StartingLiquidityField, $"You only have {creatorRand}");
+            }
+        }
+    }
+}

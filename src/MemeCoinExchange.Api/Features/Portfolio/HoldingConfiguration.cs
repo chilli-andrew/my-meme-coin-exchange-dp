@@ -14,7 +14,11 @@ internal sealed class HoldingConfiguration : IEntityTypeConfiguration<Holding>
         holding.Property(h => h.Id).HasColumnName("id");
         holding.Property(h => h.UserId).HasColumnName("user_id");
         holding.Property(h => h.CoinId).HasColumnName("coin_id");
-        holding.Property(h => h.Amount).HasColumnName("amount");
+        // Private on Holding, which exposes it only as Rand or Coins.
+        holding.Property<long>("Amount").HasColumnName("amount");
+        holding.Ignore(h => h.IsRand);
+        holding.Ignore(h => h.Rand);
+        holding.Ignore(h => h.Coins);
         holding.HasOne<User>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.NoAction);
         holding.HasOne<Coin>().WithMany().HasForeignKey(h => h.CoinId).OnDelete(DeleteBehavior.NoAction);
         // Not unique: SQLite treats null coin ids (Rand) as distinct, so it couldn't enforce one Holding per Asset.

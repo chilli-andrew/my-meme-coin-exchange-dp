@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <NavLink to="/orders" className={navLinkClassName}>
                 Your Orders
               </NavLink>
-              <NavLink to="/coins/new" className={navLinkClassName}>
+              <NavLink to={href("/coins/new")} className={navLinkClassName}>
                 Create Coin
               </NavLink>
               {data?.currentUser.isAdmin === true && (

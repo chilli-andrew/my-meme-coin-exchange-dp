@@ -85,10 +85,236 @@
           }
         }
       }
+    },
+    "/api/coins/new": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetNewCoinForm",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCoinFormView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/new/starting-price": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "PreviewStartingPrice",
+        "parameters": [
+          {
+            "name": "totalSupply",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startingLiquidity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartingPriceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins": {
+      "post": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "CreateCoin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCoinView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/{ticker}": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetCoinPage",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoinPageView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CoinHeaderView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "description": "Who a Coin is, as the top of its page shows it."
+      },
+      "CoinPageView": {
+        "required": [
+          "coin",
+          "creator",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "coin": {
+            "$ref": "#/components/schemas/CoinHeaderView"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "The Coin page: its header, and its Price now."
+      },
+      "CreateCoinRequest": {
+        "required": [
+          "name",
+          "ticker",
+          "emoji",
+          "totalSupply",
+          "startingLiquidity"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "totalSupply": {
+            "type": "string"
+          },
+          "startingLiquidity": {
+            "type": "string"
+          }
+        },
+        "description": "A Coin as the User typed it into the Create Coin form."
+      },
+      "CreatedCoinView": {
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "description": "The Coin just created, for the form to go to its page."
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -134,6 +360,69 @@
           }
         }
       },
+      "NewCoinFormView": {
+        "required": [
+          "rand"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          }
+        },
+        "description": "What the Create Coin form shows before anything is typed: the Rand the current User has."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "StartingPriceView": {
+        "required": [
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The starting Price the Create Coin form previews, or null until the amounts typed so far give one."
+      },
       "SwitchUserRequest": {
         "required": [
           "handle"
@@ -167,6 +456,9 @@
   "tags": [
     {
       "name": "Users"
+    },
+    {
+      "name": "Coins"
     }
   ]
 }

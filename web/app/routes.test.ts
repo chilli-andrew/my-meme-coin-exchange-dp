@@ -22,6 +22,9 @@ const FEATURE_ROUTE_FILE = /features\/(?<feature>[^/]+)\/routes\/(?<file>[^/]+)$
 const EXPECTED_FEATURE_ROUTES = [
   // The Coin list is the index route, so it carries no path of its own.
   { path: undefined, id: "coins/coin-list" },
+  { path: "coins/new", id: "coins/create-coin" },
+  { path: "coins/new/starting-price", id: "coins/starting-price" },
+  { path: "coins/:ticker", id: "coins/coin" },
   { path: "switch-user", id: "users/switch-user" },
 ];
 
