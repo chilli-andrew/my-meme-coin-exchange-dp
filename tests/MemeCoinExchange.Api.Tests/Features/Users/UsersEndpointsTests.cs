@@ -7,7 +7,7 @@ public sealed class UsersEndpointsTests
 {
     private sealed record UserView(string Handle, bool IsAdmin);
 
-    private sealed record ValidationProblem(Dictionary<string, string[]> Errors);
+    private sealed record Problem(string Title);
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -81,7 +81,7 @@ public sealed class UsersEndpointsTests
     }
 
     [Fact]
-    public async Task Switching_to_a_handle_that_isnt_a_user_is_rejected_and_keeps_the_current_user()
+    public async Task Switching_to_a_handle_that_isnt_a_user_is_not_found_and_keeps_the_current_user()
     {
         await using var exchange = await StartWithAliceAndBobAsync();
         var browser = exchange.CreateClient(asUser: "bob");
@@ -89,10 +89,10 @@ public sealed class UsersEndpointsTests
         var response = await browser.PutAsJsonAsync(
             "/api/users/current", new { handle = "mallory" }, Cancellation);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblem>(Cancellation);
-        Assert.Equal(["Unknown User"], problem!.Errors["handle"]);
+        var problem = await response.Content.ReadFromJsonAsync<Problem>(Cancellation);
+        Assert.Equal("User not found", problem!.Title);
         Assert.False(response.Headers.Contains("Set-Cookie"));
         Assert.Equal("bob", (await GetCurrentUserAsync(browser)).Handle);
     }

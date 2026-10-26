@@ -1,4 +1,5 @@
 using MemeCoinExchange.Core.Database;
+using MemeCoinExchange.Core.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace MemeCoinExchange.Features.Users;
@@ -30,18 +31,19 @@ public sealed class UserService(ExchangeDbContext db)
 
     /// <summary>
     /// Makes later requests from this browser act as the User with <paramref name="handle"/>.
-    /// Returns that User, or null when no User has that handle.
+    /// Returns that User, or <see cref="Missing.User"/> when no User has that handle.
     /// </summary>
-    public async Task<User?> SwitchToAsync(
+    public async Task<Result<User>> SwitchToAsync(
         string handle,
         HttpResponse response,
         CancellationToken cancellationToken = default)
     {
         var user = await FindAsync(handle, cancellationToken);
-        if (user is not null)
+        if (user is null)
         {
-            CurrentUserCookie.Write(response, user.Handle);
+            return Missing.User;
         }
+        CurrentUserCookie.Write(response, user.Handle);
         return user;
     }
 
