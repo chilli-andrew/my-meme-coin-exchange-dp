@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coins/{ticker}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuoteOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/coins/{ticker}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlaceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -141,17 +173,26 @@ export interface components {
             coins: components["schemas"]["ModeratedCoinView"][];
             editor: components["schemas"]["HoldingEditorView"];
         };
-        /** @description Who a Coin is, as the top of its page shows it. */
+        /**
+         * @description Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;
+         *     once it is delisted it says why the Order form is closed.
+         */
         CoinHeaderView: {
             emoji: string;
             name: string;
             ticker: string;
+            delistedError: null | string;
         };
-        /** @description The Coin page: its header, and its Price now. */
+        /**
+         * @description The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
+         *     shows beside the amount.
+         */
         CoinPageView: {
             coin: components["schemas"]["CoinHeaderView"];
             creator: string;
             price: string;
+            rand: string;
+            holding: string;
         };
         /** @description A Coin as the User typed it into the Create Coin form. */
         CreateCoinRequest: {
@@ -164,6 +205,12 @@ export interface components {
         /** @description The Coin just created, for the form to go to its page. */
         CreatedCoinView: {
             ticker: string;
+        };
+        /** @description A Quote, or the Order just placed: the Rand and Coins it gives and gets, and the Price it leaves behind. */
+        FillView: {
+            rand: string;
+            coins: string;
+            price: string;
         };
         /** @description The Holding editor: what each picker offers and is on, and the amount in that Holding, as typed into the input. */
         HoldingEditorView: {
@@ -200,6 +247,11 @@ export interface components {
         /** @description What the Create Coin form shows before anything is typed: the Rand the current User has. */
         NewCoinFormView: {
             rand: string;
+        };
+        /** @description A Buy or a Sell as the Order form posts it: the side, and the amount as typed. */
+        PlaceOrderRequest: {
+            side: string;
+            amount: string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -502,6 +554,111 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    QuoteOrder: {
+        parameters: {
+            query?: {
+                side?: string;
+                amount?: string;
+            };
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FillView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    PlaceOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FillView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Not Found */

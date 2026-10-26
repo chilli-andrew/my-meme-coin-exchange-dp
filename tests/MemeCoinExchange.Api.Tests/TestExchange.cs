@@ -4,6 +4,7 @@ using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Core.Money;
 using MemeCoinExchange.Core.Results;
 using MemeCoinExchange.Features.Coins;
+using MemeCoinExchange.Features.Orders;
 using MemeCoinExchange.Features.Portfolio;
 using MemeCoinExchange.Features.Users;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -109,13 +110,37 @@ public sealed class TestExchange : IAsyncDisposable
             coins.CreateAsync(typed, creator, at ?? Now, TestContext.Current.CancellationToken));
         if (!result.TryGetValue(out var coin, out var failure))
         {
-            var errors = failure is Rejection rejection
-                ? JsonSerializer.Serialize(rejection.Errors.ToDictionary())
-                : failure.ToString();
-            throw new InvalidOperationException($"Could not create {ticker}: {errors}");
+            throw new InvalidOperationException($"Could not create {ticker}: {Describe(failure)}");
         }
         return coin;
     }
+
+    /// <summary>
+    /// Delists the Coin with <paramref name="ticker"/> at <paramref name="at"/> (default <see cref="Now"/>). There is
+    /// no delisting service yet, so this writes the column directly.
+    /// </summary>
+    public Task DelistAsync(string ticker, DateTimeOffset? at = null) =>
+        WithServiceAsync<ExchangeDbContext>(db =>
+        {
+            var delistedAt = (at ?? Now).ToUnixTimeMilliseconds();
+            return db.Database.ExecuteSqlAsync(
+                $"UPDATE coins SET delisted_at = {delistedAt} WHERE ticker = {ticker}",
+                TestContext.Current.CancellationToken);
+        });
+
+    /// <summary>
+    /// Places a Buy through the real Orders service as <paramref name="user"/> at <paramref name="at"/> (default
+    /// <see cref="Now"/>). <paramref name="rand"/> is Rand as a User would type it. Throws if it's rejected.
+    /// </summary>
+    public Task<Fill> BuyAsync(User user, string ticker, string rand, DateTimeOffset? at = null) =>
+        PlaceAsync(user, ticker, OrderSide.Buy, rand, at);
+
+    /// <summary>
+    /// Places a Sell through the real Orders service as <paramref name="user"/> at <paramref name="at"/> (default
+    /// <see cref="Now"/>). <paramref name="coins"/> is Coins as a User would type them. Throws if it's rejected.
+    /// </summary>
+    public Task<Fill> SellAsync(User user, string ticker, string coins, DateTimeOffset? at = null) =>
+        PlaceAsync(user, ticker, OrderSide.Sell, coins, at);
 
     /// <summary>Runs <paramref name="use"/> with one of the app's own services, in its own scope.</summary>
     public async Task<TResult> WithServiceAsync<TService, TResult>(Func<TService, Task<TResult>> use)
@@ -132,6 +157,21 @@ public sealed class TestExchange : IAsyncDisposable
             await use(service);
             return true;
         });
+
+    private async Task<Fill> PlaceAsync(User user, string ticker, OrderSide side, string amount, DateTimeOffset? at)
+    {
+        var result = await WithServiceAsync<OrderService, Result<Fill>>(orders =>
+            orders.PlaceOrderAsync(user, ticker, side, amount, at ?? Now, TestContext.Current.CancellationToken));
+        if (!result.TryGetValue(out var fill, out var failure))
+        {
+            throw new InvalidOperationException($"Could not {side} {amount} {ticker}: {Describe(failure)}");
+        }
+        return fill;
+    }
+
+    private static string Describe(Failure failure) => failure is Rejection rejection
+        ? JsonSerializer.Serialize(rejection.Errors.ToDictionary())
+        : failure.ToString();
 
     public async ValueTask DisposeAsync()
     {

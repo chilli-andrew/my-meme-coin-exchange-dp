@@ -55,10 +55,13 @@ internal static class CoinsEndpoints
 
     private static async Task<Results<Ok<CoinPageView>, ProblemHttpResult>> GetCoinPage(
         string ticker,
+        UserService users,
         CoinService coins,
+        HttpRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await coins.GetDetailAsync(ticker, cancellationToken);
+        var viewer = await users.GetCurrentAsync(request, cancellationToken);
+        var result = await coins.GetDetailAsync(ticker, viewer, cancellationToken);
         if (!result.TryGetValue(out var detail, out var failure))
         {
             return failure.ToProblem();

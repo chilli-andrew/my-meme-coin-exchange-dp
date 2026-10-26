@@ -22,6 +22,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         order.Property(o => o.ReserveRand).HasColumnName("reserve_rand");
         order.Property(o => o.ReserveCoins).HasColumnName("reserve_coins");
         order.Property(o => o.CreatedAt).HasColumnName("created_at");
+        order.Ignore(o => o.RecordedReserve);
+        order.Ignore(o => o.RecordedPrice);
         order.HasOne<User>().WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.NoAction);
         order.HasOne<Coin>().WithMany().HasForeignKey(o => o.CoinId).OnDelete(DeleteBehavior.NoAction);
         order.HasIndex(o => new { o.CoinId, o.CreatedAt }).HasDatabaseName("orders_coin_created_idx");

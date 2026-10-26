@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using MemeCoinExchange.Core.Database;
 using MemeCoinExchange.Features.Admin;
 using MemeCoinExchange.Features.Coins;
+using MemeCoinExchange.Features.Orders;
 using MemeCoinExchange.Features.Portfolio;
 using MemeCoinExchange.Features.Users;
 using MemeCoinExchange.Seed;
@@ -25,6 +26,7 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<HoldingService>();
 builder.Services.AddScoped<CoinService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<ExchangeSeeder>();
 
 var app = builder.Build();
@@ -46,6 +48,7 @@ var api = app.MapGroup("/api");
 api.MapUsersEndpoints();
 api.MapCoinsEndpoints();
 api.MapAdminEndpoints();
+api.MapOrdersEndpoints();
 api.MapFallback(() => TypedResults.NotFound());
 
 // In production the API serves the web app's build. In development SpaProxy hands the browser to Vite.

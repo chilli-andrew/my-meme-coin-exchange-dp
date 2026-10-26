@@ -1,4 +1,5 @@
-import { api, expectData } from "~/core/api/client";
+import { api, expectData, submitted, type FieldErrors } from "~/core/api/client";
+import { OrderPanel } from "~/features/orders";
 import type { Route } from "./+types/coin";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -18,8 +19,37 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   );
 }
 
-export default function CoinPage({ loaderData }: Route.ComponentProps) {
-  const { coin, creator, price } = loaderData;
+/**
+ * Places a Buy or a Sell. Every rule lives in the API; this reads the form and
+ * hands back the rejection, if any. An accepted Order answers a fresh, empty
+ * `errors`, not `null`: the Order form spots a new result by object identity,
+ * so two Orders in a row would otherwise look like one and it would not clear
+ * the amount the second time.
+ */
+export async function clientAction({
+  request,
+  params,
+}: Route.ClientActionArgs): Promise<{ errors: FieldErrors }> {
+  const form = await request.formData();
+  const result = await submitted(
+    api.POST("/api/coins/{ticker}/orders", {
+      params: { path: { ticker: params.ticker } },
+      body: { side: fieldOf(form, "side"), amount: fieldOf(form, "amount") },
+    }),
+  );
+  return { errors: result.ok ? {} : result.errors };
+}
+
+function fieldOf(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+export default function CoinPage({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const { coin, creator, price, rand, holding } = loaderData;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -39,6 +69,18 @@ export default function CoinPage({ loaderData }: Route.ComponentProps) {
         <span className="text-sm text-muted-foreground">Price</span>
         <span className="block text-3xl font-semibold">{price}</span>
       </p>
+
+      <div className="mt-8 grid items-start gap-8 md:grid-cols-[1fr_20rem]">
+        <section className="md:order-last">
+          <OrderPanel
+            ticker={coin.ticker}
+            rand={rand}
+            holding={holding}
+            result={actionData?.errors}
+            delistedError={coin.delistedError}
+          />
+        </section>
+      </div>
     </main>
   );
 }

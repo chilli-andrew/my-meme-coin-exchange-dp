@@ -20,15 +20,27 @@ internal sealed record CreateCoinRequest(
 /// <summary>The Coin just created, for the form to go to its page.</summary>
 internal sealed record CreatedCoinView(string Ticker);
 
-/// <summary>The Coin page: its header, and its Price now.</summary>
-internal sealed record CoinPageView(CoinHeaderView Coin, string Creator, string Price)
+/// <summary>
+/// The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
+/// shows beside the amount.
+/// </summary>
+internal sealed record CoinPageView(CoinHeaderView Coin, string Creator, string Price, string Rand, string Holding)
 {
     public static CoinPageView From(CoinDetail detail) =>
-        new(CoinHeaderView.From(detail.Coin), detail.Creator, detail.Reserve.Price.ToString());
+        new(
+            CoinHeaderView.From(detail.Coin),
+            detail.Creator,
+            detail.Reserve.Price.ToString(),
+            detail.ViewerRand.ToString(),
+            detail.ViewerCoins.ToString());
 }
 
-/// <summary>Who a Coin is, as the top of its page shows it.</summary>
-internal sealed record CoinHeaderView(string Emoji, string Name, string Ticker)
+/// <summary>
+/// Who a Coin is, as the top of its page shows it. Its delisted error is null while the Coin is listed;
+/// once it is delisted it says why the Order form is closed.
+/// </summary>
+internal sealed record CoinHeaderView(string Emoji, string Name, string Ticker, string? DelistedError)
 {
-    public static CoinHeaderView From(Coin coin) => new(coin.Emoji, coin.Name, coin.Ticker);
+    public static CoinHeaderView From(Coin coin) =>
+        new(coin.Emoji, coin.Name, coin.Ticker, coin.IsDelisted ? coin.DelistedError : null);
 }

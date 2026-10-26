@@ -18,5 +18,8 @@ public sealed class Reserve
 
     public CoinAmount Coins { get; private set; }
 
-    public Price Price => Price.Of(Rand, Coins);
+    /// <summary>The Reserve as it stands, which the next Order is priced against.</summary>
+    public ReserveAmounts Amounts => new(Rand, Coins);
+
+    public Price Price => Amounts.Price;
 }
