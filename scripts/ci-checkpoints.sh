@@ -22,6 +22,12 @@ fi
 
 for commit in "${commits[@]}"; do
   echo "::group::$(git log -1 --format='%h %s' "$commit")"
+  # Only main's very first commit, from before the app, has nothing to check.
+  if ! git cat-file -e "$commit:package.json" 2>/dev/null; then
+    echo "This commit has no app yet, so there is nothing to check."
+    echo "::endgroup::"
+    continue
+  fi
   # A clean checkout: -x also removes bin/, obj/, node_modules/ and data.db,
   # so each commit restores its own .NET and npm packages from scratch.
   git checkout --quiet --force --detach "$commit"
