@@ -33,14 +33,17 @@ internal sealed record HoldingEditorView(
 {
     public static HoldingEditorView From(AdminPage page) => new(
         [.. page.Users.Select(u => u.Handle)],
-        [new(HoldingEditor.Rand, "Rand"), .. page.Coins.Select(c => new HoldingOptionView(c.Ticker, $"{c.Emoji} {c.Ticker}"))],
+        [HoldingOptionView.From(Asset.Rand), .. page.Coins.Select(c => HoldingOptionView.From(Asset.Of(c)))],
         page.Holding.User.Handle,
-        page.Holding.Coin?.Ticker ?? HoldingEditor.Rand,
+        page.Holding.Asset.Value,
         page.Holding.Amount);
 }
 
 /// <summary>One choice in the Coin or Rand picker: what it sends, and what it shows.</summary>
-internal sealed record HoldingOptionView(string Value, string Label);
+internal sealed record HoldingOptionView(string Value, string Label)
+{
+    public static HoldingOptionView From(Asset asset) => new(asset.Value, asset.Label);
+}
 
 /// <summary>Set <see cref="User"/>'s Holding of <see cref="Holding"/> (a ticker, or <c>rand</c>) to the amount typed.</summary>
 internal sealed record SetHoldingRequest(string User, string Holding, string Amount);
@@ -49,5 +52,5 @@ internal sealed record SetHoldingRequest(string User, string Holding, string Amo
 internal sealed record SavedHoldingView(string User, string Holding, string Amount)
 {
     public static SavedHoldingView From(PickedHolding saved) =>
-        new(saved.User.Handle, saved.Coin?.Ticker ?? HoldingEditor.Rand, saved.Amount);
+        new(saved.User.Handle, saved.Asset.Value, saved.Amount);
 }
