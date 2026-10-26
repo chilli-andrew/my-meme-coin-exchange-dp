@@ -87,6 +87,13 @@ public sealed class HoldingService(ExchangeDbContext db)
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>A User's Coin Holdings above zero. A Holding of 0 counts as not held.</summary>
+    internal async Task<IReadOnlyList<Holding>> ListCoinsHeldAsync(int userId, CancellationToken cancellationToken = default) =>
+        await db.Set<Holding>()
+            .AsNoTracking()
+            .Where(h => h.UserId == userId && h.CoinId != null && EF.Property<long>(h, "Amount") > 0)
+            .ToListAsync(cancellationToken);
+
     private Task<Holding?> FindRandAsync(int userId, CancellationToken cancellationToken) =>
         db.Set<Holding>().SingleOrDefaultAsync(h => h.UserId == userId && h.CoinId == null, cancellationToken);
 

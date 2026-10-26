@@ -13,7 +13,7 @@ export function SiteNav({ isAdmin }: { isAdmin: boolean }) {
       <NavLink to={href("/")} end className={navLinkClassName}>
         Exchange
       </NavLink>
-      <NavLink to="/portfolio" className={navLinkClassName}>
+      <NavLink to={href("/portfolio")} className={navLinkClassName}>
         Portfolio
       </NavLink>
       <NavLink to="/orders" className={navLinkClassName}>

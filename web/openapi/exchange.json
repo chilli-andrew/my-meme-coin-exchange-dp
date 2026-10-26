@@ -491,6 +491,26 @@
           }
         }
       }
+    },
+    "/api/portfolio": {
+      "get": {
+        "tags": [
+          "Portfolio"
+        ],
+        "operationId": "GetPortfolio",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -780,6 +800,61 @@
         },
         "description": "A Buy or a Sell as the Order form posts it: the side, and the amount as typed."
       },
+      "PortfolioHoldingView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "amount",
+          "value",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "share": {
+            "type": "string"
+          }
+        },
+        "description": "One Coin Holding: how many Coins, what they're worth, and their share of the total."
+      },
+      "PortfolioView": {
+        "required": [
+          "rand",
+          "holdings",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioHoldingView"
+            }
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "description": "The Portfolio page: the User's Rand, each Coin Holding, and the total value, all ready to show."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -913,6 +988,9 @@
     },
     {
       "name": "Orders"
+    },
+    {
+      "name": "Portfolio"
     }
   ]
 }
