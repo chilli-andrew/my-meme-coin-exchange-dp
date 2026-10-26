@@ -1,3 +1,5 @@
+using MemeCoinExchange.Features.Orders;
+
 namespace MemeCoinExchange.Features.Coins;
 
 /// <summary>What the Create Coin form shows before anything is typed: the Rand the current User has.</summary>
@@ -22,9 +24,15 @@ internal sealed record CreatedCoinView(string Ticker);
 
 /// <summary>
 /// The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
-/// shows beside the amount.
+/// shows beside the amount, and its Recent Orders.
 /// </summary>
-internal sealed record CoinPageView(CoinHeaderView Coin, string Creator, string Price, string Rand, string Holding)
+internal sealed record CoinPageView(
+    CoinHeaderView Coin,
+    string Creator,
+    string Price,
+    string Rand,
+    string Holding,
+    OrderHistoryView History)
 {
     public static CoinPageView From(CoinDetail detail) =>
         new(
@@ -32,7 +40,8 @@ internal sealed record CoinPageView(CoinHeaderView Coin, string Creator, string 
             detail.Creator,
             detail.Reserve.Price.ToString(),
             detail.ViewerRand.ToString(),
-            detail.ViewerCoins.ToString());
+            detail.ViewerCoins.ToString(),
+            OrderHistoryView.From(detail.RecentOrders));
 }
 
 /// <summary>

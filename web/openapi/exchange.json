@@ -348,6 +348,26 @@
         }
       }
     },
+    "/api/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "GetYourOrders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YourOrdersView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/coins/{ticker}/quote": {
       "get": {
         "tags": [
@@ -547,7 +567,8 @@
           "creator",
           "price",
           "rand",
-          "holding"
+          "holding",
+          "history"
         ],
         "type": "object",
         "properties": {
@@ -565,9 +586,12 @@
           },
           "holding": {
             "type": "string"
+          },
+          "history": {
+            "$ref": "#/components/schemas/OrderHistoryView"
           }
         },
-        "description": "The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form\nshows beside the amount."
+        "description": "The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form\nshows beside the amount, and its Recent Orders."
       },
       "CreateCoinRequest": {
         "required": [
@@ -764,6 +788,122 @@
         },
         "description": "What the Create Coin form shows before anything is typed: the Rand the current User has."
       },
+      "OrderHistoryIdentity": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderHistoryIdentityPlacedBy"
+          },
+          {
+            "$ref": "#/components/schemas/OrderHistoryIdentityPlacedIn"
+          }
+        ],
+        "description": "Whom an Order in the Order history names: the other party to its scope. A Coin's history names the User who placed\neach Order; a User's names the Coin each was placed in. The web app tells them apart by `kind`.",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "user": "#/components/schemas/OrderHistoryIdentityPlacedBy",
+            "coin": "#/components/schemas/OrderHistoryIdentityPlacedIn"
+          }
+        }
+      },
+      "OrderHistoryIdentityPlacedBy": {
+        "required": [
+          "handle"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "user"
+            ],
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          }
+        },
+        "description": "The User who placed an Order on a Coin."
+      },
+      "OrderHistoryIdentityPlacedIn": {
+        "required": [
+          "emoji",
+          "ticker"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "coin"
+            ],
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "description": "The Coin a User placed an Order in."
+      },
+      "OrderHistoryRowView": {
+        "required": [
+          "id",
+          "time",
+          "identity",
+          "side",
+          "rand",
+          "coins",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "time": {
+            "type": "string"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/OrderHistoryIdentity"
+          },
+          "side": {
+            "type": "string"
+          },
+          "rand": {
+            "type": "string"
+          },
+          "coins": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "One Order in the Order history, as the screen shows it. Its Price is the one the Order recorded."
+      },
+      "OrderHistoryView": {
+        "required": [
+          "identityLabel",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "identityLabel": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryRowView"
+            }
+          }
+        },
+        "description": "The Order history as a screen renders it: the rows in display strings, and the heading of the one column that\nmoves with the scope. Public, unlike other view models, because the Coin page embeds a Coin's Order history."
+      },
       "PlaceOrderRequest": {
         "required": [
           "side",
@@ -898,6 +1038,18 @@
           }
         },
         "description": "A User as the user switcher shows them."
+      },
+      "YourOrdersView": {
+        "required": [
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "history": {
+            "$ref": "#/components/schemas/OrderHistoryView"
+          }
+        },
+        "description": "Your Orders: every Order the current User has placed, newest first."
       }
     }
   },

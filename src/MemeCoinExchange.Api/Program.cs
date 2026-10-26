@@ -27,6 +27,7 @@ builder.Services.AddScoped<HoldingService>();
 builder.Services.AddScoped<CoinService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<OrderHistoryService>();
 builder.Services.AddScoped<ExchangeSeeder>();
 
 var app = builder.Build();

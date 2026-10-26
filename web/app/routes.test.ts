@@ -26,6 +26,7 @@ const EXPECTED_FEATURE_ROUTES = [
   { path: "coins/new/starting-price", id: "coins/starting-price" },
   { path: "coins/:ticker", id: "coins/coin" },
   { path: "coins/:ticker/quote", id: "orders/quote" },
+  { path: "orders", id: "orders/your-orders" },
   { path: "switch-user", id: "users/switch-user" },
   { path: "admin", id: "admin/admin" },
 ];

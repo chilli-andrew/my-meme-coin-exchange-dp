@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetYourOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/coins/{ticker}/quote": {
         parameters: {
             query?: never;
@@ -185,7 +201,7 @@ export interface components {
         };
         /**
          * @description The Coin page: its header, its Price now, and the viewer's Rand and Holding of the Coin, which the Order form
-         *     shows beside the amount.
+         *     shows beside the amount, and its Recent Orders.
          */
         CoinPageView: {
             coin: components["schemas"]["CoinHeaderView"];
@@ -193,6 +209,7 @@ export interface components {
             price: string;
             rand: string;
             holding: string;
+            history: components["schemas"]["OrderHistoryView"];
         };
         /** @description A Coin as the User typed it into the Create Coin form. */
         CreateCoinRequest: {
@@ -248,6 +265,43 @@ export interface components {
         NewCoinFormView: {
             rand: string;
         };
+        /**
+         * @description Whom an Order in the Order history names: the other party to its scope. A Coin's history names the User who placed
+         *     each Order; a User's names the Coin each was placed in. The web app tells them apart by `kind`.
+         */
+        OrderHistoryIdentity: components["schemas"]["OrderHistoryIdentityPlacedBy"] | components["schemas"]["OrderHistoryIdentityPlacedIn"];
+        /** @description The User who placed an Order on a Coin. */
+        OrderHistoryIdentityPlacedBy: {
+            /** @enum {string} */
+            kind?: "user";
+            handle: string;
+        };
+        /** @description The Coin a User placed an Order in. */
+        OrderHistoryIdentityPlacedIn: {
+            /** @enum {string} */
+            kind?: "coin";
+            emoji: string;
+            ticker: string;
+        };
+        /** @description One Order in the Order history, as the screen shows it. Its Price is the one the Order recorded. */
+        OrderHistoryRowView: {
+            /** Format: int32 */
+            id: number;
+            time: string;
+            identity: components["schemas"]["OrderHistoryIdentity"];
+            side: string;
+            rand: string;
+            coins: string;
+            price: string;
+        };
+        /**
+         * @description The Order history as a screen renders it: the rows in display strings, and the heading of the one column that
+         *     moves with the scope. Public, unlike other view models, because the Coin page embeds a Coin's Order history.
+         */
+        OrderHistoryView: {
+            identityLabel: string;
+            rows: components["schemas"]["OrderHistoryRowView"][];
+        };
         /** @description A Buy or a Sell as the Order form posts it: the side, and the amount as typed. */
         PlaceOrderRequest: {
             side: string;
@@ -285,6 +339,10 @@ export interface components {
         UserView: {
             handle: string;
             isAdmin: boolean;
+        };
+        /** @description Your Orders: every Order the current User has placed, newest first. */
+        YourOrdersView: {
+            history: components["schemas"]["OrderHistoryView"];
         };
     };
     responses: never;
@@ -572,6 +630,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetYourOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YourOrdersView"];
                 };
             };
         };
