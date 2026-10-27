@@ -1,0 +1,1493 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Meme Coin Exchange",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "ListUsers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/current": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "GetCurrentUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "SwitchUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetExchange",
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "CreateCoin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCoinView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/new": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetNewCoinForm",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCoinFormView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/new/starting-price": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "PreviewStartingPrice",
+        "parameters": [
+          {
+            "name": "totalSupply",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startingLiquidity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartingPriceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/{ticker}": {
+      "get": {
+        "tags": [
+          "Coins"
+        ],
+        "operationId": "GetCoinPage",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoinPageView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetAdminPage",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "holding",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPageView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/holdings": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SetHolding",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHoldingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedHoldingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/coins/{ticker}/delist": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DelistCoin",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratedCoinView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/coins/{ticker}/relist": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "RelistCoin",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratedCoinView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "GetYourOrders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YourOrdersView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/{ticker}/quote": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "QuoteOrder",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FillView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coins/{ticker}/orders": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "PlaceOrder",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FillView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio": {
+      "get": {
+        "tags": [
+          "Portfolio"
+        ],
+        "operationId": "GetPortfolio",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminPageView": {
+        "required": [
+          "coins",
+          "editor"
+        ],
+        "type": "object",
+        "properties": {
+          "coins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModeratedCoinView"
+            }
+          },
+          "editor": {
+            "$ref": "#/components/schemas/HoldingEditorView"
+          }
+        },
+        "description": "The Admin page: the moderation table's Coins, and the Holding editor."
+      },
+      "AxisTickView": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A tick on one of the chart's axes: where it sits, and how it reads."
+      },
+      "CoinHeaderView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "delistedAt",
+          "delistedError"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "delistedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "delistedError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Who a Coin is, as the top of its page shows it. While the Coin is listed, when it was delisted and its delisted\nerror are both null; once it is delisted, the banner says when (`14 Mar 2026, 11:00`) and the error says why\nthe Order form is closed."
+      },
+      "CoinPageView": {
+        "required": [
+          "coin",
+          "creator",
+          "price",
+          "rand",
+          "holding",
+          "chart",
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "coin": {
+            "$ref": "#/components/schemas/CoinHeaderView"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "rand": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "chart": {
+            "$ref": "#/components/schemas/PriceChartView"
+          },
+          "history": {
+            "$ref": "#/components/schemas/OrderHistoryView"
+          }
+        },
+        "description": "The Coin page: its header, its Price now, the viewer's Rand and Holding of the Coin, which the Order form shows\nbeside the amount, its Price chart, and its Recent Orders."
+      },
+      "CreateCoinRequest": {
+        "required": [
+          "name",
+          "ticker",
+          "emoji",
+          "totalSupply",
+          "startingLiquidity"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "totalSupply": {
+            "type": "string"
+          },
+          "startingLiquidity": {
+            "type": "string"
+          }
+        },
+        "description": "A Coin as the User typed it into the Create Coin form."
+      },
+      "CreatedCoinView": {
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "description": "The Coin just created, for the form to go to its page."
+      },
+      "ExchangeColumnView": {
+        "required": [
+          "sort",
+          "label",
+          "numeric"
+        ],
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "numeric": {
+            "type": "boolean"
+          }
+        },
+        "description": "One column of the Exchange: what `?sort=` calls it, its heading, and whether it holds figures."
+      },
+      "ExchangeView": {
+        "required": [
+          "sort",
+          "dir",
+          "columns",
+          "coins"
+        ],
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExchangeColumnView"
+            }
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListedCoinView"
+            }
+          }
+        },
+        "description": "The Exchange: the ordering it is shown in, its columns (which are also what it can be sorted by), and every\nlisted Coin in that order."
+      },
+      "FillView": {
+        "required": [
+          "rand",
+          "coins",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          },
+          "coins": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "A Quote, or the Order just placed: the Rand and Coins it gives and gets, and the Price it leaves behind."
+      },
+      "HoldingEditorView": {
+        "required": [
+          "users",
+          "holdings",
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingOptionView"
+            }
+          },
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "The Holding editor: what each picker offers and is on, and the amount in that Holding, as typed into the input."
+      },
+      "HoldingOptionView": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "One choice in the Coin or Rand picker: what it sends, and what it shows."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ListedCoinView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "price",
+          "change",
+          "creator"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          }
+        },
+        "description": "One listed Coin on the Exchange, its Price and 24h change formatted."
+      },
+      "ModeratedCoinView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "status",
+          "isDelisted"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isDelisted": {
+            "type": "boolean"
+          }
+        },
+        "description": "A Coin as the moderation table shows it: its status reads `Listed` or `Delisted 14 Mar 2026, 11:00`."
+      },
+      "NewCoinFormView": {
+        "required": [
+          "rand"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          }
+        },
+        "description": "What the Create Coin form shows before anything is typed: the Rand the current User has."
+      },
+      "OrderHistoryIdentity": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderHistoryIdentityPlacedBy"
+          },
+          {
+            "$ref": "#/components/schemas/OrderHistoryIdentityPlacedIn"
+          }
+        ],
+        "description": "Whom an Order in the Order history names: the other party to its scope. A Coin's history names the User who placed\neach Order; a User's names the Coin each was placed in. The web app tells them apart by `kind`.",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "user": "#/components/schemas/OrderHistoryIdentityPlacedBy",
+            "coin": "#/components/schemas/OrderHistoryIdentityPlacedIn"
+          }
+        }
+      },
+      "OrderHistoryIdentityPlacedBy": {
+        "required": [
+          "handle"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "user"
+            ],
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          }
+        },
+        "description": "The User who placed an Order on a Coin."
+      },
+      "OrderHistoryIdentityPlacedIn": {
+        "required": [
+          "emoji",
+          "ticker"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "coin"
+            ],
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "description": "The Coin a User placed an Order in."
+      },
+      "OrderHistoryRowView": {
+        "required": [
+          "id",
+          "time",
+          "identity",
+          "side",
+          "rand",
+          "coins",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "time": {
+            "type": "string"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/OrderHistoryIdentity"
+          },
+          "side": {
+            "type": "string"
+          },
+          "rand": {
+            "type": "string"
+          },
+          "coins": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "One Order in the Order history, as the screen shows it. Its Price is the one the Order recorded."
+      },
+      "OrderHistoryView": {
+        "required": [
+          "identityLabel",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "identityLabel": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryRowView"
+            }
+          }
+        },
+        "description": "The Order history as a screen renders it: the rows in display strings, and the heading of the one column that\nmoves with the scope. Public, unlike other view models, because the Coin page embeds a Coin's Order history."
+      },
+      "PlaceOrderRequest": {
+        "required": [
+          "side",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "A Buy or a Sell as the Order form posts it: the side, and the amount as typed."
+      },
+      "PortfolioHoldingView": {
+        "required": [
+          "emoji",
+          "name",
+          "ticker",
+          "amount",
+          "value",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "share": {
+            "type": "string"
+          }
+        },
+        "description": "One Coin Holding: how many Coins, what they're worth, and their share of the total."
+      },
+      "PortfolioView": {
+        "required": [
+          "rand",
+          "holdings",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "rand": {
+            "type": "string"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioHoldingView"
+            }
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "description": "The Portfolio page: the User's Rand, each Coin Holding, and the total value, all ready to show."
+      },
+      "PriceChartView": {
+        "required": [
+          "range",
+          "ranges",
+          "hasOrders",
+          "points",
+          "timeTicks",
+          "priceTicks",
+          "delistedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RangeOptionView"
+            }
+          },
+          "hasOrders": {
+            "type": "boolean"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricePointView"
+            }
+          },
+          "timeTicks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AxisTickView"
+            }
+          },
+          "priceTicks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AxisTickView"
+            }
+          },
+          "delistedAt": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "The Coin page's Price chart, ready to plot: the Range picker, each step's position and how its tooltip reads,\nthe ticks on both axes, and where the Delisted marker goes, if anywhere. `Range` is the Range shown, as\n`?range=` names it. `DelistedAt` is null for a listed Coin and for one delisted before the Range began,\nwhose marker would fall off the axis."
+      },
+      "PricePointView": {
+        "required": [
+          "at",
+          "rand",
+          "time",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rand": {
+            "type": "number",
+            "format": "double"
+          },
+          "time": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        },
+        "description": "One step of the line: when (epoch milliseconds) and the Price as a number of Rand, to plot, and the time and\nthe Price as the tooltip reads them."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RangeOptionView": {
+        "required": [
+          "range",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A Range on the Range picker: what `?range=` it links to, and how it reads."
+      },
+      "SavedHoldingView": {
+        "required": [
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "The Holding just saved, and its amount now."
+      },
+      "SetHoldingRequest": {
+        "required": [
+          "user",
+          "holding",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "holding": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "description": "Set string SetHoldingRequest.User's Holding of string SetHoldingRequest.Holding (a ticker, or `rand`) to the amount typed."
+      },
+      "StartingPriceView": {
+        "required": [
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The starting Price the Create Coin form previews, or null until the amounts typed so far give one."
+      },
+      "SwitchUserRequest": {
+        "required": [
+          "handle"
+        ],
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        },
+        "description": "The User to act as from now on."
+      },
+      "UserView": {
+        "required": [
+          "handle",
+          "isAdmin"
+        ],
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          }
+        },
+        "description": "A User as the user switcher shows them."
+      },
+      "YourOrdersView": {
+        "required": [
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "history": {
+            "$ref": "#/components/schemas/OrderHistoryView"
+          }
+        },
+        "description": "Your Orders: every Order the current User has placed, newest first."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Coins"
+    },
+    {
+      "name": "Admin"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Portfolio"
+    }
+  ]
+}
