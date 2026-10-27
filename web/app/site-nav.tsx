@@ -8,7 +8,7 @@ export function SiteNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav className="flex items-center gap-6 text-sm">
       <Link to={href("/")} className="text-base font-semibold">
-        Meme Coin Exchange
+        Barry's Meme Coin Exchange
       </Link>
       <NavLink to={href("/")} end className={navLinkClassName}>
         Exchange
