@@ -13,14 +13,17 @@
     "format": "dotnet format",
     "typecheck": "dotnet build && npm run typecheck --workspace web",
     "db:reset": "dotnet run --project src/MemeCoinExchange.Api --no-launch-profile -- db-reset",
-    "verify": "dotnet build -warnaserror --no-incremental && dotnet test --no-build && dotnet format --verify-no-changes && npm run typecheck --workspace web && npm run lint --workspace web && npm test --workspace web && npm run test:checkpoint",
+    "verify": "dotnet build -warnaserror --no-incremental && dotnet test --no-build && dotnet format --verify-no-changes && npm run typecheck --workspace web && npm run lint --workspace web && npm test --workspace web && npm run test:checkpoint && npm run test:request-logger",
     "checkpoint": "tsx scripts/checkpoint.ts",
-    "test:checkpoint": "tsc -p scripts && vitest run --root scripts"
+    "test:checkpoint": "tsc -p scripts && vitest run --root scripts",
+    "request-logger": "tsx request-logger/proxy.ts",
+    "test:request-logger": "tsc -p request-logger && vitest run --root request-logger"
   },
   "engines": {
     "node": ">=22.22.0"
   },
   "devDependencies": {
+    "@clack/prompts": "1.7.0",
     "@types/node": "^22.20.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

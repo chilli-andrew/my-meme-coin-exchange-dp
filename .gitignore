@@ -18,3 +18,10 @@ data.db-*
 .DS_Store
 .env
 .idea/
+
+# request-logger captured logs (may contain your own code/prompts)
+/request-logger/logs/*
+!/request-logger/logs/.gitkeep
+
+# request-logger remembers which agent you chose
+/request-logger/.agent-choice.json

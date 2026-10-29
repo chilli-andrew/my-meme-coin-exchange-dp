@@ -36,9 +36,11 @@ on Windows the reset can't delete the file while the app has it open, and says s
 - `npm test`: run the xUnit tests and the web app's Vitest tests
 - `npm run db:reset`: delete `data.db`, migrate and seed
 - `npm run verify`: build with warnings as errors, the xUnit tests and the formatting check, then the
-  web app's typecheck, lint and tests, and the checkpoint script's tests, stopping at the first
-  failure
+  web app's typecheck, lint and tests, then the checkpoint script's and the request logger's tests,
+  stopping at the first failure
 - `npm run checkpoint`: move between Lessons
+- `npm run request-logger`: log every request your agent sends to the model; see
+  `request-logger/README.md`
 
 ## Architecture
 
