@@ -46,6 +46,24 @@ on Windows the reset can't delete the file while the app has it open, and says s
 keep features apart, and how to write code here. Read it before adding an endpoint, moving a type,
 or deciding where new code goes.
 
+## Working through the course
+
+You build one app across the whole course, on your own branch:
+
+1. Clone this repo and follow Getting started.
+2. Make your branch off `main`, once:
+   ```bash
+   git switch -c <your-name>/course
+   ```
+3. Do every Lesson on that branch, committing as you go.
+4. Stuck or behind? Pick up from the end of any Lesson on a fresh branch:
+   ```bash
+   npm run checkpoint -- branch <slug> <your-name>/<slug> --solution
+   ```
+
+Don't create a branch called `course`; the script reads the course from
+`origin/course`.
+
 ## Moving between Lessons
 
 Each Lesson's solution is a Checkpoint: one commit on the `course` branch,
