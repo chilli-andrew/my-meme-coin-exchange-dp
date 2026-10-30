@@ -27,62 +27,116 @@ export type Checkpoint = {
   parent: string;
 };
 
+/** Where the fetched copies of the course repo's branches live. */
+const COURSE_COPY = `refs/checkpoints/${COURSE_BRANCH}`;
+const MAIN_COPY = "refs/checkpoints/main";
+
+/** The two refs Checkpoints are read between. */
+export type CourseRefs = {
+  /** The tip of the Checkpoints. */
+  course: string;
+  /** Where Lesson 01 starts. */
+  main: string;
+};
+
 /**
- * Fetches `course` from origin so a student picks up new Lessons without
- * thinking about it, and answers with the ref to read Checkpoints from.
+ * Fetches `course` and `main` from the course repo so a student picks up new
+ * Lessons without thinking about it, and answers with the refs to read
+ * Checkpoints between.
+ *
+ * They come from the course repo itself, not from origin: in a fork, origin
+ * is the student's own copy, whose `course` stops at the day they forked and
+ * whose `main` they can push to. A remote that already points at the course
+ * repo is used if there is one, so the fetch goes through whatever SSH key or
+ * credentials the student cloned with; otherwise it fetches the URL directly.
+ *
  * A fetch that fails falls back to whatever the clone already has, because
  * being offline shouldn't stop anyone moving between Lessons.
  */
-export async function fetchCourseRef(
+export async function fetchCourseRefs(
   repoDir: string,
-): Promise<string | undefined> {
+  courseRepo: string,
+): Promise<CourseRefs | undefined> {
+  const source = (await remoteFor(repoDir, courseRepo)) ?? courseRepo;
   const fetch = await gitResult(repoDir, [
     "fetch",
     "--quiet",
-    "origin",
-    COURSE_BRANCH,
+    source,
+    `+refs/heads/${COURSE_BRANCH}:${COURSE_COPY}`,
+    `+refs/heads/main:${MAIN_COPY}`,
   ]);
-  if (fetch.ok) {
-    return resolveRef(repoDir, [
-      "FETCH_HEAD",
-      `origin/${COURSE_BRANCH}`,
-      COURSE_BRANCH,
-    ]);
-  }
+  if (fetch.ok) return { course: COURSE_COPY, main: MAIN_COPY };
 
-  const local = await resolveRef(repoDir, [
-    COURSE_BRANCH,
+  const course = await resolveRef(repoDir, [
+    COURSE_COPY,
     `origin/${COURSE_BRANCH}`,
+    COURSE_BRANCH,
   ]);
   // There being no course branch anywhere isn't worth a warning: the "no
   // Checkpoints yet" message says it better. Falling back to a copy that may
   // be out of date is.
-  if (local !== undefined) {
-    console.warn(
-      `Couldn't fetch origin/${COURSE_BRANCH}, so using the copy in this clone.`,
-    );
+  if (course === undefined) return undefined;
+  console.warn(
+    `Couldn't fetch ${COURSE_BRANCH} from ${source}, so using the copy in this clone.`,
+  );
+
+  // The local `main` comes last because a student may have moved it with
+  // `reset`.
+  const main = await resolveRef(repoDir, [MAIN_COPY, "origin/main", "main"]);
+  if (main === undefined) {
+    throw new CheckpointError("This repo has no main branch to measure from.");
   }
-  return local;
+  return { course, main };
+}
+
+/** The first remote whose URL is the course repo, however it's spelled. */
+async function remoteFor(
+  repoDir: string,
+  courseRepo: string,
+): Promise<string | undefined> {
+  const urls = await gitResult(repoDir, [
+    "config",
+    "--get-regexp",
+    "^remote\\..*\\.url$",
+  ]);
+  if (!urls.ok) return undefined;
+
+  const wanted = repoIdentity(courseRepo);
+  for (const line of urls.stdout.split("\n")) {
+    const space = line.indexOf(" ");
+    const key = line.slice(0, space);
+    const url = line.slice(space + 1);
+    if (repoIdentity(url) === wanted) {
+      return key.slice("remote.".length, -".url".length);
+    }
+  }
+  return undefined;
 }
 
 /**
- * Every Checkpoint from `main` to `course`, oldest first. `origin/main` wins
- * over the local `main`, which a student may have moved with `reset`.
+ * A repo URL stripped of the parts that don't say which repo it is, so
+ * `https://github.com/o/r.git` and `git@github.com:o/r` come out the same.
  */
+export function repoIdentity(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/^[a-z+]+:\/\/([^@/]+@)?/, "")
+    .replace(/^[^@/]+@([^:/]+):/, "$1/")
+    .replace(/\/+$/, "")
+    .replace(/\.git$/, "");
+}
+
+/** Every Checkpoint from `main` to `course`, oldest first. */
 export async function readCheckpoints(
   repoDir: string,
-  courseRef: string,
+  { course, main }: CourseRefs,
 ): Promise<Checkpoint[]> {
-  const base = await resolveRef(repoDir, ["origin/main", "main"]);
-  if (base === undefined) {
-    throw new CheckpointError("This repo has no main branch to measure from.");
-  }
-
   const log = await git(repoDir, [
     "log",
     "--reverse",
     "--format=%H%x00%P%x00%s",
-    `${base}..${courseRef}`,
+    `${main}..${course}`,
   ]);
 
   const checkpoints: Checkpoint[] = [];

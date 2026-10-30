@@ -102,6 +102,7 @@ async function runIn(
     prompter,
     isTTY,
     runner,
+    courseRepo: repo.origin,
   });
   return {
     code,
@@ -614,7 +615,7 @@ describe("the course branch", () => {
     const { code, output } = await runIn(repo, ["list"]);
 
     expect(code).toBe(0);
-    expect(output).toContain("Couldn't fetch origin/course");
+    expect(output).toContain("Couldn't fetch course");
     expect(output).toMatch(/01-create-coin\s+Create a Coin/);
   });
 
@@ -643,7 +644,7 @@ describe("the course branch", () => {
     expect(output).toMatch(/03-buy-a-coin\s+Buy a Coin/);
   });
 
-  test("reads the course from origin/main, not a main you've moved", async () => {
+  test("reads the course from the course repo's main, not a main you've moved", async () => {
     const repo = createTestRepo();
     repo.git("reset", "--hard", "--quiet", repo.sha("02-exchange-table"));
 
@@ -652,6 +653,42 @@ describe("the course branch", () => {
     expect(code).toBe(0);
     expect(output).toMatch(/01-create-coin\s+Create a Coin/);
     expect(output).toMatch(/03-buy-a-coin\s+Buy a Coin/);
+  });
+
+  test("a fork still gets Lessons published after it was made", async () => {
+    const repo = createTestRepo();
+    repo.fork();
+    repo.publish({ slug: "04-sell-a-coin", title: "Sell a Coin" });
+
+    const { code, output } = await runIn(repo, ["list"]);
+
+    expect(code).toBe(0);
+    expect(output).toMatch(/04-sell-a-coin\s+Sell a Coin/);
+  });
+
+  test("a fork without the course repo as a remote fetches it by URL", async () => {
+    const repo = createTestRepo();
+    repo.fork();
+    repo.git("remote", "remove", "upstream");
+    repo.publish({ slug: "04-sell-a-coin", title: "Sell a Coin" });
+
+    const { code, output } = await runIn(repo, ["list"]);
+
+    expect(code).toBe(0);
+    expect(output).toMatch(/04-sell-a-coin\s+Sell a Coin/);
+  });
+
+  test("pushing a moved main to your fork doesn't hide Lessons", async () => {
+    const repo = createTestRepo();
+    repo.fork();
+    repo.git("reset", "--hard", "--quiet", repo.sha("02-exchange-table"));
+    repo.git("push", "--quiet", "--force", "origin", "main");
+
+    const { code, output } = await runIn(repo, ["list"]);
+
+    expect(code).toBe(0);
+    expect(output).toMatch(/01-create-coin\s+Create a Coin/);
+    expect(output).toMatch(/02-exchange-table\s+List the Coins/);
   });
 
   test("an empty course branch means no Checkpoints yet", async () => {

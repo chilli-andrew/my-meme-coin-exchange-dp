@@ -52,7 +52,7 @@ or deciding where new code goes.
 
 You build one app across the whole course, on your own branch:
 
-1. Clone this repo and follow Getting started.
+1. Clone this repo, or fork it and clone your fork, and follow Getting started.
 2. Make your branch off `main`, once:
    ```bash
    git switch -c <your-name>/course
@@ -63,8 +63,9 @@ You build one app across the whole course, on your own branch:
    npm run checkpoint -- branch <slug> <your-name>/<slug> --solution
    ```
 
-Don't create a branch called `course`; the script reads the course from
-`origin/course`.
+Don't create a branch called `course`; that name is for the Checkpoints. The
+script always reads them from this repo, even in a fork, so new Lessons reach
+you without syncing anything.
 
 ## Moving between Lessons
 

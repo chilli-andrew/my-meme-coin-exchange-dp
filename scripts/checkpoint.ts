@@ -11,6 +11,11 @@ import { createPrompter } from "./checkpoint/prompter";
 import { createRunner } from "./checkpoint/runner";
 
 const repoDir = path.resolve(import.meta.dirname, "..");
+
+/** Where the Checkpoints live, so a fork still gets each new Lesson. */
+const COURSE_REPO =
+  "https://github.com/trenddreamer/meme-coin-exchange-dp-dotnet.git";
+
 const { prompter, close } = createPrompter();
 
 const exitCode = await runCheckpoint({
@@ -19,6 +24,7 @@ const exitCode = await runCheckpoint({
   prompter,
   isTTY: process.stdin.isTTY === true && process.stdout.isTTY === true,
   runner: createRunner(repoDir),
+  courseRepo: COURSE_REPO,
 });
 
 close();

@@ -1,6 +1,7 @@
 /**
  * Real git repositories for the checkpoint script's tests: a `main` branch, a
- * `course` branch of fake Checkpoints, and a bare `origin` holding both. The
+ * `course` branch of fake Checkpoints, and a bare `origin` holding both: the
+ * course repo. The
  * script only ever talks to git, so anything less than a real repo would test
  * the wrong thing.
  */
@@ -10,6 +11,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -111,9 +113,30 @@ export function createTestRepo(
       run("branch", "--quiet", "-D", "course");
       run("push", "--quiet", "origin", "--delete", "course");
     },
-    /** Points origin at nothing, so the next fetch fails. */
-    breakOrigin: () =>
-      run("remote", "set-url", "origin", path.join(root, "gone.git")),
+    /** Moves the course repo away, so the next fetch fails. */
+    breakOrigin: () => renameSync(origin, path.join(root, "gone.git")),
+    /**
+     * Forks the course repo the way `gh repo fork` does from a clone: the
+     * fork, with both branches as they are now, becomes origin, and the course
+     * repo is kept as upstream.
+     */
+    fork: () => {
+      const fork = path.join(root, "fork.git");
+      execFileSync("git", ["clone", "--quiet", "--bare", origin, fork]);
+      run("remote", "rename", "origin", "upstream");
+      run("remote", "add", "origin", fork);
+      run("fetch", "--quiet", "origin");
+      return fork;
+    },
+    /** Adds a Checkpoint to the end of course and pushes it to the course repo. */
+    publish: (checkpoint: CheckpointSpec) => {
+      run("checkout", "--quiet", "course");
+      write(`${checkpoint.slug}.txt`, `${checkpoint.title}\n`);
+      run("add", "-A");
+      run("commit", "--quiet", "-m", `${checkpoint.slug}: ${checkpoint.title}`);
+      run("checkout", "--quiet", "main");
+      run("push", "--quiet", origin, "course");
+    },
   };
 }
 

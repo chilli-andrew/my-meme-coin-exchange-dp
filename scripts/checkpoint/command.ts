@@ -12,7 +12,7 @@ import {
   COURSE_BRANCH,
   describeHead,
   describeTarget,
-  fetchCourseRef,
+  fetchCourseRefs,
   findCheckpoint,
   readCheckpoints,
   slugOf,
@@ -77,6 +77,11 @@ export type CheckpointOptions = {
   /** Whether a human is watching. Without one the script won't run at all. */
   isTTY: boolean;
   runner: CheckpointRunner;
+  /**
+   * The course's own repo, as a URL (a path, in the tests). Checkpoints are
+   * always read from here, whatever origin points at.
+   */
+  courseRepo: string;
 };
 
 const USAGE = `Usage: npm run checkpoint -- <command> [slug]
@@ -122,6 +127,7 @@ async function run({
   prompter,
   isTTY,
   runner,
+  courseRepo,
 }: CheckpointOptions): Promise<number> {
   // The script asks questions that discard work, so it only runs where someone
   // can answer them. This comes before anything else, including reading the
@@ -141,9 +147,9 @@ async function run({
     );
   }
 
-  const courseRef = await fetchCourseRef(repoDir);
+  const courseRefs = await fetchCourseRefs(repoDir, courseRepo);
   const checkpoints =
-    courseRef === undefined ? [] : await readCheckpoints(repoDir, courseRef);
+    courseRefs === undefined ? [] : await readCheckpoints(repoDir, courseRefs);
   if (checkpoints.length === 0) {
     console.log(
       `There are no Checkpoints yet: ${COURSE_BRANCH} is missing or holds no Lessons.`,
