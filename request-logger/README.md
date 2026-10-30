@@ -8,6 +8,11 @@ agent sends to the model.
 It was built for the AI Coding Crash Course so that you can _see_ what actually
 goes over the wire.
 
+It's copied from [Matt Pocock](https://github.com/mattpocock)'s
+[AI Coding Crash Course](https://github.com/ai-hero-dev/ai-coding-crash-course/tree/6a8ac7b/request-logger)
+(commit `6a8ac7b`). Matt Pocock and the course's contributors wrote it; all
+credit to them.
+
 ## Run it
 
 ```bash

@@ -40,7 +40,8 @@ on Windows the reset can't delete the file while the app has it open, and says s
   stopping at the first failure
 - `npm run checkpoint`: move between Lessons
 - `npm run request-logger`: log every request your agent sends to the model; see
-  `request-logger/README.md`
+  `request-logger/README.md`. Borrowed, with thanks, from Matt Pocock's AI Coding
+  Crash Course
 
 ## Architecture
 
