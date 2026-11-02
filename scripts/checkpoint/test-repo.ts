@@ -50,6 +50,10 @@ export function createTestRepo(
     execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
 
   run("init", "--quiet", "-b", "main");
+  // The real repo pins LF via .gitattributes; these throwaway repos have none,
+  // so without this they'd inherit the machine's core.autocrlf (CRLF on Windows).
+  run("config", "core.autocrlf", "false");
+  run("config", "core.eol", "lf");
   run("config", "user.email", "student@example.com");
   run("config", "user.name", "Student");
   run("config", "commit.gpgsign", "false");

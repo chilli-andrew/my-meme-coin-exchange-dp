@@ -1,4 +1,5 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import {
@@ -698,5 +699,31 @@ describe("the course branch", () => {
 
     expect(code).toBe(0);
     expect(output).toContain("There are no Checkpoints yet");
+  });
+});
+
+describe("line endings", () => {
+  test("a machine that checks out CRLF still gets LF in the test repos", async () => {
+    // Git for Windows sets core.autocrlf=true by default. It converts on
+    // checkout on any OS, so this catches the Windows failure on Linux CI.
+    const home = mkdtempSync(path.join(tmpdir(), "gitconfig-"));
+    onTestFinished(() => rmSync(home, { recursive: true, force: true }));
+    const config = path.join(home, ".gitconfig");
+    writeFileSync(config, "[core]\n\tautocrlf = true\n");
+    vi.stubEnv("GIT_CONFIG_GLOBAL", config);
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const repo = createTestRepo();
+
+    const { code } = await runIn(repo, [
+      "reset",
+      "03-buy-a-coin",
+      "--solution",
+    ]);
+
+    expect(code).toBe(0);
+    expect(repo.read("app.txt")).toBe("the scaffold\n");
+    expect(repo.read("03-buy-a-coin.txt")).toBe("Buy a Coin\n");
   });
 });
