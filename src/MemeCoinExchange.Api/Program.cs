@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MemeCoinExchange.Core.Database;
+using MemeCoinExchange.Core.OpenApi;
 using MemeCoinExchange.Features.Admin;
 using MemeCoinExchange.Features.Coins;
 using MemeCoinExchange.Features.Orders;
@@ -13,11 +14,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ExchangeDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<IConfiguration>().GetConnectionString("Exchange")));
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+builder.Services.AddOpenApi(options =>
 {
-    document.Info.Title = "Meme Coin Exchange";
-    return Task.CompletedTask;
-}));
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "Meme Coin Exchange";
+        return Task.CompletedTask;
+    });
+    // So a build on Windows writes the same exchange.json as everywhere else.
+    options.AddSchemaTransformer<LfLineEndings>();
+    options.AddOperationTransformer<LfLineEndings>();
+});
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
